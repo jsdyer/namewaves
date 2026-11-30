@@ -18,10 +18,29 @@
   "data_info": {
     "mode": "snapshot",
     "detail": "Statistics Canada and provincial vital statistics publish annual first-name frequencies.",
-    "cadence": "Monthly"
+    "cadence": "Monthly",
+    "probes": [
+      {
+        "label": "Source checked",
+        "url": "https://coolcode.ca/namewaves/data/index.json",
+        "path": [
+          "checked_at"
+        ],
+        "count_at": {
+          "path": [
+            "count"
+          ],
+          "unit": "name, sex, area and year records"
+        }
+      }
+    ]
   },
   "result_directory": {
     "path": "results/",
     "title": "Canadian baby names by year – saved results"
+  },
+  "dataset": {
+    "title": "Canadian, Nova Scotia and Ontario baby-name source files",
+    "section": "sources"
   }
 }

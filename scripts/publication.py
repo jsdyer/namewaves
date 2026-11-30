@@ -27,8 +27,9 @@ def sources(config):
     entries = []
     for provider in config['sources']:
         extra = ' · ' + link(provider['also'], 'Second source file') if 'also' in provider else ''
+        downloads = ' · '.join(link(url, f'Download {name}') for name, url in provider['files'].items())
         entries.append(f'<li id="source-{esc(provider["id"])}">' + link(provider['url'], provider['source']) + extra + ' · ' +
-                       link(provider['licenseUrl'], provider['license']) + '</li>')
+                       link(provider['licenseUrl'], provider['license']) + ' · ' + downloads + '<p>' + esc(provider['note']) + '</p></li>')
     return '<ul>' + ''.join(entries) + '</ul>'
 
 
