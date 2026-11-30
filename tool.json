@@ -1,16 +1,27 @@
 {
-  "id": "coolcode-tool-template",
-  "title": "CoolCode Tool Starter",
-  "description": "A browser-only example that trims lines and removes exact duplicates.",
-  "category": "security",
-  "tags": ["text", "lines", "duplicates"],
-  "icon": "scan-search",
-  "url": "/coolcode-tool-template/",
-  "source": "https://github.com/jsdyer/coolcode-tool-template",
+  "id": "namewaves",
+  "title": "Name Waves",
+  "description": "Find when a first name peaked in Canada, Nova Scotia or Ontario and compare its published baby-name counts across years.",
+  "category": "explorers",
+  "tags": [
+    "Canada",
+    "Nova Scotia",
+    "Ontario",
+    "baby names",
+    "history"
+  ],
+  "icon": "chart-no-axes-combined",
+  "url": "/namewaves/",
+  "source": "https://github.com/jsdyer/namewaves",
   "hosting": "project",
   "access": "browser",
   "data_info": {
-    "mode": "local",
-    "detail": "The browser reads the text you paste and compares its lines."
+    "mode": "snapshot",
+    "detail": "Statistics Canada and provincial vital statistics publish annual first-name frequencies.",
+    "cadence": "Monthly"
+  },
+  "result_directory": {
+    "path": "results/",
+    "title": "Canadian baby names by year – saved results"
   }
 }

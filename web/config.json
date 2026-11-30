@@ -1,0 +1,97 @@
+{
+  "heading": "Canadian baby names by year",
+  "default": {
+    "name": "Jeffrey",
+    "sex": "M",
+    "area": "nova-scotia"
+  },
+  "sources": [
+    {
+      "id": "canada",
+      "label": "Canada",
+      "source": "Statistics Canada, Table 17-10-0147-01",
+      "url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1710014701",
+      "license": "Statistics Canada Open Licence",
+      "licenseUrl": "https://www.statcan.gc.ca/en/reference/licence",
+      "note": "National frequencies exclude counts below five and combine accented letters with their unaccented forms. An unavailable value can indicate absence or suppression. Québec small counts are imputed in some national totals.",
+      "files": {
+        "national.zip": "https://www150.statcan.gc.ca/n1/tbl/csv/17100147-eng.zip"
+      },
+      "creator": "Statistics Canada"
+    },
+    {
+      "id": "nova-scotia",
+      "label": "Nova Scotia",
+      "source": "Nova Scotia Vital Statistics, Top Twenty Baby Names",
+      "url": "https://data.novascotia.ca/Population-and-Demographics/NS-Top-Twenty-Baby-Names-1920-Current/emf8-vmuy",
+      "license": "Open Government Licence – Nova Scotia",
+      "licenseUrl": "https://novascotia.ca/opendata/licence.asp",
+      "note": "The province publishes its top twenty names per sex and year. An omitted year means the name has no row in the published list.",
+      "files": {
+        "ns.csv": "https://data.novascotia.ca/api/views/emf8-vmuy/rows.csv?accessType=DOWNLOAD"
+      },
+      "creator": "Government of Nova Scotia"
+    },
+    {
+      "id": "ontario",
+      "label": "Ontario",
+      "source": "Government of Ontario, top baby names",
+      "url": "https://data.ontario.ca/dataset/ontario-top-baby-names-male",
+      "also": "https://data.ontario.ca/dataset/ontario-top-baby-names-female",
+      "license": "Open Government Licence – Ontario",
+      "licenseUrl": "https://www.ontario.ca/page/open-government-licence-ontario",
+      "note": "Ontario suppresses counts below five. Female and male series can cover different years. Counts measure Ontario registrations.",
+      "files": {
+        "on-m.csv": "https://data.ontario.ca/dataset/eb4c585c-6ada-4de7-8ff1-e876fb1a6b0b/resource/5d8b8ece-fa01-43c5-955b-4b642b28c559/download/baby_names_-_male.csv",
+        "on-f.csv": "https://data.ontario.ca/dataset/4d339626-98f9-49fe-aede-d64f03fa914f/resource/acc72e92-3100-4a04-8f5f-4fad9cd77cc5/download/baby_names_-_female_.csv"
+      },
+      "creator": "Government of Ontario"
+    }
+  ],
+  "pages": [
+    {
+      "slug": "jeffrey-in-nova-scotia",
+      "title": "When was Jeffrey most popular in Nova Scotia?",
+      "name": "Jeffrey",
+      "sex": "M",
+      "area": "nova-scotia"
+    },
+    {
+      "slug": "jennifer-in-ontario",
+      "title": "When did Jennifer peak in Ontario?",
+      "name": "Jennifer",
+      "sex": "F",
+      "area": "ontario"
+    },
+    {
+      "slug": "olivia-in-canada",
+      "title": "How popular is Olivia in Canada?",
+      "name": "Olivia",
+      "sex": "F",
+      "area": "canada"
+    },
+    {
+      "slug": "mary-in-nova-scotia",
+      "title": "Mary in Nova Scotia’s baby name records",
+      "name": "Mary",
+      "sex": "F",
+      "area": "nova-scotia"
+    }
+  ],
+  "related": [
+    [
+      "Field note: When Jeffrey peaked in Nova Scotia",
+      "https://coolcode.ca/field-notes/jeffrey-nova-scotia-baby-name/"
+    ],
+    [
+      "Census Lens",
+      "https://coolcode.ca/census-lens/"
+    ],
+    [
+      "Canadian place names",
+      "https://coolcode.ca/namesforget/"
+    ]
+  ],
+  "searchTitle": "Canadian baby name popularity by year",
+  "directoryTitle": "Baby name histories by province and year"
+}

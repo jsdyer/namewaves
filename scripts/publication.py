@@ -1,0 +1,100 @@
+"""Shared offline page rendering for this CoolCode project."""
+from html import escape
+import json
+from pathlib import Path
+import re
+import shutil
+from xml.etree import ElementTree as ET
+from search_metadata import add_search_metadata
+
+ROOT = Path(__file__).resolve().parents[1]
+SLUG = re.compile(r'[a-z0-9]+(?:-[a-z0-9]+)*')
+
+
+def esc(value):
+    return escape(str(value), quote=True)
+
+
+def link(url, label):
+    return f'<a href="{esc(url)}">{esc(label)}</a>'
+
+
+def load(path):
+    return json.loads(path.read_text())
+
+
+def sources(config):
+    entries = []
+    for provider in config['sources']:
+        extra = ' · ' + link(provider['also'], 'Second source file') if 'also' in provider else ''
+        entries.append(f'<li id="source-{esc(provider["id"])}">' + link(provider['url'], provider['source']) + extra + ' · ' +
+                       link(provider['licenseUrl'], provider['license']) + '</li>')
+    return '<ul>' + ''.join(entries) + '</ul>'
+
+
+def publish(make_pages):
+    web = ROOT / 'web'
+    dist = ROOT / 'dist'
+    tool = load(ROOT / 'tool.json')
+    config = load(web / 'config.json')
+    index = load(web / 'data/index.json')
+    if dist.is_symlink() or web.is_symlink() or any(p.is_symlink() for p in web.rglob('*')):
+        raise ValueError('Unexpected output symlink')
+    if dist.exists():
+        shutil.rmtree(dist)
+    shutil.copytree(web, dist)
+    paths = set()
+    related = ' · '.join(link(url, title) for title, url in config['related'])
+    listed = []
+    base = 'https://coolcode.ca' + tool['url']
+
+    datasets = [{
+        '@type': 'Dataset', '@id': base + '#source-' + source['id'],
+        'name': source['source'], 'description': source['note'], 'url': source['url'],
+        'creator': {'@type': 'Organization', 'name': source['creator']},
+        'license': source['licenseUrl'],
+        'distribution': [{'@type': 'DataDownload', 'contentUrl': url}
+                         for url in source['files'].values()],
+    } for source in config['sources']]
+
+    def render(path, heading, description, body, application=False):
+        if path in paths:
+            raise ValueError('Duplicate canonical path')
+        paths.add(path)
+        target = dist / path
+        target.mkdir(parents=True, exist_ok=True)
+        depth = '../' * len(Path(path).parts) or './'
+        title = heading if not application else config['searchTitle']
+        page = (web / 'layout.html').read_text()
+        values = {'asset':depth,'title':esc(title),'tool':esc(tool['title']),'heading':esc(heading),
+                  'description':esc(description),'intro':esc(description),'id':esc(tool['id']),
+                  'content':body,'related':related,'sources':sources(config),'source':esc(tool['source']),
+                  'script':f'<script type="module" src="{depth}app.mjs"></script>' if application else ''}
+        for key, value in values.items():
+            page = page.replace('{{' + key + '}}', value)
+        if '{{' in page:
+            raise ValueError('Unresolved template token')
+        data = dict(tool, title=title, description=description, url=tool['url'] + path)
+        (target / 'index.html').write_text(add_search_metadata(page, data, category='ReferenceApplication',
+                                                             datasets=datasets if application else ()))
+
+    for preset, summary, content in make_pages(config, index):
+        slug = preset['slug']
+        if not SLUG.fullmatch(slug):
+            raise ValueError('Invalid result slug')
+        path = 'results/' + slug + '/'
+        render(path, preset['title'], summary, content)
+        listed.append((path, preset['title'], summary))
+    directory = '<div class="saved">' + ''.join('<article><h2>' + link(base + path, title) +
+                '</h2><p>' + esc(summary) + '</p></article>' for path, title, summary in listed) + '</div>'
+    render('results/', config['directoryTitle'], 'Selected results drawn from the published source records.', directory)
+    form = (web / 'index.html').read_text()
+    body = form.replace('{{saved}}', directory).replace('{{checked}}', esc(index['checked_at'][:10])).replace('{{count}}', f'{index["count"]:,}')
+    render('', config['heading'], tool['description'], body, application=True)
+    (dist / 'layout.html').unlink()
+    xml = ET.Element('urlset', xmlns='http://www.sitemaps.org/schemas/sitemap/0.9')
+    for path in sorted(paths):
+        ET.SubElement(ET.SubElement(xml, 'url'), 'loc').text = base + path
+    ET.ElementTree(xml).write(dist / 'sitemap.xml', encoding='utf-8', xml_declaration=True)
+    (dist / '.nojekyll').touch()
+    print(f'{tool["title"]}: {index["count"]:,} observations and {len(listed)} saved results')
