@@ -43,6 +43,11 @@ try:
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         (ROOT/'browser-checks').mkdir(exist_ok=True)
         page.screenshot(path=str(ROOT/'browser-checks/mobile.png'))
+        page.locator('#name').fill('Emma')
+        page.locator('#sex').select_option('F')
+        page.locator('#area').select_option('quebec')
+        expect(page.locator('#peak')).to_contain_text('666 in 2016')
+        expect(page.locator('#interpret')).to_contain_text('family benefits')
         assert not errors,errors
         browser.close()
 finally:

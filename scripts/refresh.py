@@ -71,6 +71,70 @@ def national(path):
             yield first, 'canada', group, [date, values['Frequency'], values['Rank']]
 
 
+def wide_province(files, area):
+    """The BC and Québec CSVs give one row per name and one column per year."""
+    for path, sex in files:
+        counts = defaultdict(dict)
+        with path.open(encoding='utf-8-sig', newline='') as stream:
+            reader = csv.DictReader(stream)
+            name_key = 'NAME' if area == 'british-columbia' else 'PRENOMS'
+            years = {key: int(key.removeprefix('A_')) for key in reader.fieldnames
+                     if key and key.removeprefix('A_').isdigit()}
+            if not years or name_key not in reader.fieldnames:
+                raise ValueError('Unrecognized provincial name table')
+            for row in reader:
+                name = normalized(row[name_key])
+                for column, year in years.items():
+                    value = row[column].strip()
+                    if value in ('.', '0', ''):
+                        continue
+                    if value == '<5' and area == 'quebec':
+                        yield name, area, sex, [year, None, None, '<5']
+                    elif value.isdigit() and int(value) >= 5:
+                        if not name or name in counts[year]:
+                            raise ValueError(f'Duplicate name in {area}: {name}, {year}')
+                        counts[year][name] = int(value)
+                    else:
+                        raise ValueError(f'Unexpected frequency in {area}: {value}')
+        for year, values in counts.items():
+            previous, rank = None, None
+            for position, (name, count) in enumerate(sorted(values.items(), key=lambda x: -x[1]), 1):
+                if count != previous:
+                    rank, previous = position, count
+                yield name, area, sex, [year, count, rank]
+
+
+def alberta(paths):
+    from openpyxl import load_workbook
+    seen = {}
+    for path in paths:
+        book = load_workbook(path, read_only=True, data_only=True)
+        try:
+            records = iter(book.active.values)
+            next(records)
+            if list(next(records)) != ['Ranking by Gender & Year', 'First Name', 'Frequency', 'Gender', 'Year']:
+                raise ValueError('Unexpected Alberta workbook headers')
+            for rank, raw_name, count, label, year in records:
+                if not any((raw_name, label, count, year)):
+                    continue
+                sex = {'Boy':'M', 'Girl':'F'}[label]
+                name = normalized(raw_name)
+                year, count, rank = int(year), int(count), int(rank)
+                key = (name, year, sex)
+                if not name or not isinstance(year, int) or min(rank, count) < 1:
+                    raise ValueError(f'Unexpected Alberta observation: {key}')
+                if key in seen:
+                    prior = seen[key]
+                    variants = prior[3] if len(prior) > 3 else [prior[1]]
+                    seen[key] = [year, None, None, sorted([*variants, count])]
+                else:
+                    seen[key] = [year, count, rank]
+        finally:
+            book.close()
+    for (name, _, sex), row in seen.items():
+        yield name, 'alberta', sex, row
+
+
 def refresh():
     cfg = json.loads((ROOT / 'web/config.json').read_text())
     with capture(cfg) as (stage, sources, checked):
@@ -81,6 +145,9 @@ def refresh():
                    provincial([(sources['ns.csv'], None)], 'nova-scotia', 'FIRST NAME', 'YEAR', 'COUNT', 'SEX'),
                    provincial([(sources['on-m.csv'], 'M'), (sources['on-f.csv'], 'F')],
                               'ontario', 'Name/Nom', 'Year/Année', 'Frequency/Fréquence')]
+        readers.extend([wide_province([(sources['bc-f.csv'], 'F'), (sources['bc-m.csv'], 'M')], 'british-columbia'),
+                        alberta([sources['ab-1.xlsx'], sources['ab-0.xlsx']]),
+                        wide_province([(sources['qc-f.csv'], 'F'), (sources['qc-m.csv'], 'M')], 'quebec')])
         for reader in readers:
             for name, area, sex, row in reader:
                 grouped[name][area + '/' + sex].append(row)

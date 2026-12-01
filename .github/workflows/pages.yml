@@ -30,6 +30,9 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
+      - name: Install Alberta workbook reader for source checks
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: python3 -m pip install -r scripts/collector-requirements.txt
       - name: Refresh official source records
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: python3 scripts/refresh.py

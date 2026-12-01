@@ -1,7 +1,7 @@
 {
   "id": "namewaves",
   "title": "Name Waves",
-  "description": "Find when a first name peaked in Canada, Nova Scotia or Ontario and compare its published baby-name counts across years.",
+  "description": "Compare first-name popularity in Canada, Alberta, British Columbia, Nova Scotia, Ontario and Québec. Find peak years and published annual counts.",
   "category": "explorers",
   "tags": [
     "Canada",
@@ -17,7 +17,7 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "Statistics Canada and provincial vital statistics publish annual first-name frequencies.",
+    "detail": "Statistics Canada and five provincial sources publish annual first-name counts with distinct coverage and suppression rules.",
     "cadence": "Monthly",
     "probes": [
       {
@@ -40,7 +40,7 @@
     "title": "Canadian baby names by year – saved results"
   },
   "dataset": {
-    "title": "Canadian, Nova Scotia and Ontario baby-name source files",
+    "title": "Canadian and provincial first-name frequency tables",
     "section": "sources"
   }
 }

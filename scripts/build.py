@@ -25,13 +25,14 @@ def pages(config, index):
             raise ValueError('No published counts for ' + str(preset))
         period = index['coverage'][area + '/' + sex]
         year_text = ', '.join(map(str,years))
+        unit = "children" if area == "quebec" else "registrations"
         summary = (f'{preset["name"]} reached its highest published count in {source["label"]} in {year_text}, '
-                   f'with {maximum:,} registrations in the {dict(M="male",F="female")[sex]} series. '
+                   f'with {maximum:,} {unit} in the {dict(M="male",F="female")[sex]} series. '
                    f'This source series covers {period[0]}–{period[1]}.')
         link_query = '../../?' + urlencode({'name':preset['name'],'area':area,'sex':sex})
-        table = ['<h2>Annual published counts</h2><div class="scroll"><table><thead><tr><th>Year</th><th>Registrations</th><th>Rank</th></tr></thead><tbody>']
+        table = ['<h2>Annual published counts</h2><div class="scroll"><table><thead><tr><th>Year</th><th>Published count</th><th>Rank</th></tr></thead><tbody>']
         for row in reversed(rows):
-            count = f'{row[1]:,}' if row[1] is not None else 'Conflicting counts: ' + ', '.join(map(str,row[3]))
+            count = f'{row[1]:,}' if row[1] is not None else 'Fewer than 5' if row[3] == '<5' else 'Conflicting counts: ' + ', '.join(map(str,row[3]))
             table.append(f'<tr><td>{row[0]}</td><td>{esc(count)}</td><td>{row[2] or "—"}</td></tr>')
         table.append('</tbody></table></div>')
         yield preset, summary, ('<p>' + link(link_query,'Compare this name across regions') + '</p><p>' +

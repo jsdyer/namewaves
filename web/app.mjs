@@ -67,7 +67,8 @@ async function start() {
           displayed = number.format(r[1]);
           const bar = node('span');bar.className = 'bar';bar.setAttribute('aria-hidden','true');
           bar.style.width = (100 * r[1]/best.count) + '%';barCell.append(bar);
-        } else if (r?.[3]) displayed = 'Conflicting source counts: ' + r[3].join(' and ');
+        } else if (r?.[3] === '<5') displayed = 'Fewer than 5';
+        else if (r?.[3]) displayed = 'Conflicting source counts: ' + r[3].join(' and ');
         tr.append(node('td',y),node('td',displayed),node('td',r?.[2] || '—'),barCell);
         annual.push(tr);
       }

@@ -1,9 +1,9 @@
 # Name Waves
 
-Search first names across published Canadian, Nova Scotia and Ontario birth registrations, then compare the year with the largest count in each selected series. [Open Name Waves](https://coolcode.ca/namewaves/) · [Saved name histories](https://coolcode.ca/namewaves/results/)
+Search first names across published national and five provincial first-name series, then compare the year with the largest count in each selected series. [Open Name Waves](https://coolcode.ca/namewaves/) · [Saved name histories](https://coolcode.ca/namewaves/results/)
 
 <!-- coolcode:guide -->
-Look up Jeffrey in Nova Scotia’s male series or enter another first name. The annual table shows counts, tied ranks and gaps. A gap can mean a suppressed count or a name outside that year’s published list. Cross-region summaries compare each region’s own published peak. Canadian totals include the provinces.
+Look up Jeffrey in Nova Scotia’s male series or enter another first name. The annual table shows counts, tied ranks and gaps. A gap can mean a suppressed count or a name outside that year’s published list. Cross-region summaries compare each region’s own published peak. Canadian totals include the provinces. Québec counts children eligible for family benefits, including arrivals from outside the province.
 <!-- /coolcode:guide -->
 
 ## Sources and interpretation
@@ -11,6 +11,9 @@ Look up Jeffrey in Nova Scotia’s male series or enter another first name. The 
 - [Statistics Canada, Table 17-10-0147-01](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1710014701) supplies national frequency and rank by sex at birth from 1991. The source removes accents, suppresses small frequencies and imputes some small Québec counts. See the table’s notes and [Statistics Canada Open Licence](https://www.statcan.gc.ca/en/reference/licence).
 - [Nova Scotia Top Twenty Baby Names](https://data.novascotia.ca/Population-and-Demographics/NS-Top-Twenty-Baby-Names-1920-Current/emf8-vmuy) covers 1920 onward and reports its top twenty names for each sex. [Nova Scotia Open Government Licence](https://novascotia.ca/opendata/licence.asp).
 - [Ontario female](https://data.ontario.ca/dataset/ontario-top-baby-names-female) and [male](https://data.ontario.ca/dataset/ontario-top-baby-names-male) series publish counts of five or more. Their first published years differ. [Open Government Licence – Ontario](https://www.ontario.ca/page/open-government-licence-ontario).
+
+- BC Vital Statistics publishes counts of five or more in its historical boys’ and girls’ files. Alberta publishes counts down to one in its two workbooks. Alberta ranks come from the workbook.
+- Retraite Québec publishes the names of children eligible for family benefits. Annual values marked `<5` remain suppressed. This population includes children who arrived in Québec. Source URLs and licences are in [the configuration](web/config.json).
 
 A peak uses the highest observed count. More than one year can tie. Provincial rank uses competition ranking within the same year and sex. When a provincial name and year has conflicting counts, both values are displayed and excluded from peaks; all derived ranks for that cohort are omitted. Nova Scotia’s Peter record in 1960 is an example. Search ignores case and offers accent-insensitive suggestions. The published series retain their original distinctions. The browser loads only a list of spellings and the selected name’s data shard. Filtering runs in the browser. A shared search URL contains the chosen name, region and sex.
 
@@ -20,7 +23,7 @@ Edit `web/config.json` to change the default name, sex, region, source URLs, rel
 
 ## Refresh, test and publish
 
-The standard-library collector downloads its four public source files, validates them and swaps the staged snapshot into `web/data`. Collect locally with `python3 scripts/refresh.py`; set `COOLCODE_SOURCE_CACHE` to a directory holding the four raw filenames in the configuration to reproduce an earlier edition.
+Install the Alberta workbook reader with `python3 -m pip install -r scripts/collector-requirements.txt`. The collector downloads its configured public source files, validates them and swaps the staged snapshot into `web/data`. Collect locally with `python3 scripts/refresh.py`; set `COOLCODE_SOURCE_CACHE` to a directory holding the raw filenames in the configuration to reproduce an earlier edition.
 
 ```sh
 node --test tests/*.test.mjs
