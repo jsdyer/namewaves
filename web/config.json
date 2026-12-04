@@ -157,5 +157,46 @@
     ]
   ],
   "searchTitle": "Canadian baby name popularity by year",
-  "directoryTitle": "Baby name histories by province and year"
+  "directoryTitle": "Baby name histories by province and year",
+  "rankings": [
+    {
+      "id": "manitoba",
+      "label": "Manitoba",
+      "creator": "Manitoba Vital Statistics Agency",
+      "source": "Manitoba Vital Statistics annual reports, top ten names",
+      "url": "https://vitalstats.gov.mb.ca/annual_report.html",
+      "license": "OpenMB Information and Data Use Licence",
+      "licenseUrl": "https://www.gov.mb.ca/legal/copyright.html",
+      "files": {
+        "mb2016.pdf": "https://vitalstats.gov.mb.ca/pdf/2016_vs_annual_report_en.pdf",
+        "mb2020.pdf": "https://vitalstats.gov.mb.ca/pdf/2020_vs_annual_report_en.pdf"
+      },
+      "note": "The top ten lists rank boys and girls separately. Spellings and accents follow the reports. The later combined list for 2020 cannot be split by sex. Contains information from the Manitoba government, licensed under the OpenMB Information and Data Use Licence.",
+      "limit": 10,
+      "example": {
+        "slug": "liam-in-manitoba",
+        "name": "Liam",
+        "sex": "M"
+      }
+    },
+    {
+      "id": "newfoundland-and-labrador",
+      "label": "Newfoundland and Labrador",
+      "creator": "Newfoundland and Labrador Vital Statistics",
+      "source": "Newfoundland and Labrador Vital Statistics, Top 100 Baby Names",
+      "url": "https://opendata.gov.nl.ca/public/opendata/page/?id=445&page-id=datasetdetails",
+      "license": "Open Government Licence – Newfoundland and Labrador",
+      "licenseUrl": "https://opendata.gov.nl.ca/public/opendata/page/?page-id=licence",
+      "files": {
+        "nl.xlsx": "https://opendata.gov.nl.ca/public/opendata/filedownload/?file-id=17227"
+      },
+      "note": "The top 100 workbook sometimes groups several spellings in one position. Search any spelling to see its whole group. If a spelling appears in two positions, both are shown. Contains information licensed under the Open Government Licence – Newfoundland and Labrador.",
+      "limit": 100,
+      "example": {
+        "slug": "jackson-in-newfoundland-and-labrador",
+        "name": "Jackson",
+        "sex": "M"
+      }
+    }
+  ]
 }

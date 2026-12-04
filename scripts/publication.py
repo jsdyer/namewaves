@@ -1,9 +1,11 @@
 """Shared offline page rendering for this CoolCode project."""
 from html import escape
+import hashlib
 import json
 from pathlib import Path
 import re
 import shutil
+from rankings import ranking_pages
 from xml.etree import ElementTree as ET
 from search_metadata import add_search_metadata
 
@@ -25,7 +27,7 @@ def load(path):
 
 def sources(config):
     entries = []
-    for provider in config['sources']:
+    for provider in config['sources'] + config.get('rankings', []):
         extra = ' · ' + link(provider['also'], 'Second source file') if 'also' in provider else ''
         downloads = ' · '.join(link(url, f'Download {name}') for name, url in provider['files'].items())
         entries.append(f'<li id="source-{esc(provider["id"])}">' + link(provider['url'], provider['source']) + extra + ' · ' +
@@ -44,6 +46,13 @@ def publish(make_pages):
     if dist.exists():
         shutil.rmtree(dist)
     shutil.copytree(web, dist)
+    # Keep imports and lookup data on the same release when a visitor returns.
+    digest = hashlib.sha256()
+    for filename in ('app.mjs','model.mjs','style.css','config.json','rankings.json','data/index.json'):
+        digest.update((dist/filename).read_bytes())
+    version = digest.hexdigest()[:16]
+    app = dist/'app.mjs'
+    app.write_text(app.read_text().replace("'./model.mjs'", f"'./model.mjs?v={version}'"))
     paths = set()
     related = ' · '.join(link(url, title) for title, url in config['related'])
     listed = []
@@ -56,7 +65,7 @@ def publish(make_pages):
         'license': source['licenseUrl'],
         'distribution': [{'@type': 'DataDownload', 'contentUrl': url}
                          for url in source['files'].values()],
-    } for source in config['sources']]
+    } for source in config['sources'] + config.get('rankings', [])]
 
     def render(path, heading, description, body, application=False):
         if path in paths:
@@ -66,11 +75,11 @@ def publish(make_pages):
         target.mkdir(parents=True, exist_ok=True)
         depth = '../' * len(Path(path).parts) or './'
         title = heading if not application else config['searchTitle']
-        page = (web / 'layout.html').read_text()
+        page = (web / 'layout.html').read_text().replace('style.css"', f'style.css?v={version}"')
         values = {'asset':depth,'title':esc(title),'tool':esc(tool['title']),'heading':esc(heading),
                   'description':esc(description),'intro':esc(description),'id':esc(tool['id']),
                   'content':body,'related':related,'sources':sources(config),'source':esc(tool['source']),
-                  'script':f'<script type="module" src="{depth}app.mjs"></script>' if application else ''}
+                  'script':f'<script type="module" src="{depth}app.mjs?v={version}"></script>' if application else ''}
         for key, value in values.items():
             page = page.replace('{{' + key + '}}', value)
         if '{{' in page:
@@ -79,7 +88,7 @@ def publish(make_pages):
         (target / 'index.html').write_text(add_search_metadata(page, data, category='ReferenceApplication',
                                                              datasets=datasets if application else ()))
 
-    for preset, summary, content in make_pages(config, index):
+    for preset, summary, content in [*make_pages(config, index), *ranking_pages(config, esc, link)]:
         slug = preset['slug']
         if not SLUG.fullmatch(slug):
             raise ValueError('Invalid result slug')

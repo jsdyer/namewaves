@@ -3,9 +3,15 @@
 <label>Region<select id="area" name="area"><option value="nova-scotia">Nova Scotia</option><option value="ontario">Ontario</option><option value="canada">Canada</option></select></label>
 <label>Sex at birth<select id="sex" name="sex"><option value="M">Male</option><option value="F">Female</option></select></label>
 <button>Find name history</button></form>
-<p class="meta">Source records checked {{checked}} · {{count}} published name and year observations</p>
+<p class="meta">Count series checked {{checked}} · {{count}} published name and year observations. Browse historical rankings in <a href="?name=Liam&amp;area=manitoba&amp;sex=M">Manitoba</a> or <a href="?name=Jackson&amp;area=newfoundland-and-labrador&amp;sex=M">Newfoundland and Labrador</a>.</p>
+<p id="rank-notice" role="status"></p>
 <p id="status" role="status">Loading Jeffrey’s published counts…</p>
 <section id="result" hidden><h2 id="result-title"></h2><p id="peak" class="peak"></p><p id="interpret"></p>
-<h3>Across regions</h3><div class="scroll"><table><thead><tr><th scope="col">Region</th><th scope="col">Peak year(s)</th><th scope="col">Peak count</th></tr></thead><tbody id="comparison"></tbody></table></div>
-<h3>Annual series</h3><p id="coverage" class="meta"></p><div class="scroll"><table><thead><tr><th>Year</th><th>Published count</th><th>Rank</th><th aria-label="Count relative to the largest observed count"></th></tr></thead><tbody id="annual"></tbody></table></div></section>
+<p><a id="selected-source" href="#sources">Source and coverage</a></p>
+<div id="browse" hidden><details><summary>Browse this province’s list by year</summary><label>List year<select id="list-year"></select></label><p>Choose a spelling to see its history. Names on one line share the same published entry.</p><ol id="year-list"></ol></details></div>
+<h3>Highest published counts</h3><div class="scroll"><table><thead><tr><th scope="col">Region</th><th scope="col">Peak year(s)</th><th scope="col">Peak count</th></tr></thead><tbody id="comparison"></tbody></table></div>
+<h3>Historical rankings</h3><p class="meta">These lists give positions only. A spelling can share its position with other spellings. Choose a province to see the original entries.</p>
+<div class="scroll"><table><thead><tr><th>Region and years</th><th>Best position</th><th>Year(s)</th></tr></thead><tbody id="rank-comparison"></tbody></table></div>
+<h3>Annual series</h3><p id="coverage" class="meta"></p><div id="rank-table" class="scroll" hidden><table><thead><tr><th>Year</th><th>Position</th><th>Published spelling or group</th></tr></thead><tbody id="rank-annual"></tbody></table></div>
+<div id="count-table" class="scroll"><table><thead><tr><th>Year</th><th>Published count</th><th>Rank</th><th aria-label="Count relative to the largest observed count"></th></tr></thead><tbody id="annual"></tbody></table></div></section>
 <h2>Saved name histories</h2>{{saved}}

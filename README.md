@@ -1,9 +1,10 @@
 # Name Waves
 
-Search first names across published national and five provincial first-name series, then compare the year with the largest count in each selected series. [Open Name Waves](https://coolcode.ca/namewaves/) · [Saved name histories](https://coolcode.ca/namewaves/results/)
+Search Canada and seven provinces. Compare peak counts or browse the historical top names in Manitoba and Newfoundland and Labrador. [Open Name Waves](https://coolcode.ca/namewaves/) · [Saved name histories](https://coolcode.ca/namewaves/results/)
 
 <!-- coolcode:guide -->
 Look up Jeffrey in Nova Scotia’s male series or enter another first name. The annual table shows counts, tied ranks and gaps. A gap can mean a suppressed count or a name outside that year’s published list. Cross-region summaries compare each region’s own published peak. Canadian totals include the provinces. Québec counts children eligible for family benefits, including arrivals from outside the province.
+Choose Manitoba to browse its 2005–2019 top tens or Newfoundland and Labrador for its 2003–2020 top 100. Try Jackson and select a year to explore other names. A position belongs to the full spelling group. These historical lists provide ranks only. A missing entry means the name was outside the published list and cannot be treated as zero.
 <!-- /coolcode:guide -->
 
 ## Sources and interpretation
@@ -15,9 +16,14 @@ Look up Jeffrey in Nova Scotia’s male series or enter another first name. The 
 - BC Vital Statistics publishes counts of five or more in its historical boys’ and girls’ files. Alberta publishes counts down to one in its two workbooks. Alberta ranks come from the workbook.
 - Retraite Québec publishes the names of children eligible for family benefits. Annual values marked `<5` remain suppressed. This population includes children who arrived in Québec. Source URLs and licences are in [the configuration](web/config.json).
 
+- [Manitoba Vital Statistics](https://vitalstats.gov.mb.ca/annual_report.html) supplies the top ten from the 2016 and 2020 annual reports. The later report takes precedence for overlapping years. Its spellings are preserved. The 2021 report combines boys and girls for 2020, so it falls outside these separate series. Contains information from the Manitoba government, licensed under the [OpenMB Information and Data Use Licence](https://www.gov.mb.ca/legal/copyright.html).
+- [Newfoundland and Labrador Vital Statistics](https://opendata.gov.nl.ca/public/opendata/page/?id=445&page-id=datasetdetails) publishes a consolidated workbook with annual sheets from 2003 through 2020. Search an individual spelling to see every matching position and the full published group. Contains information licensed under the [Open Government Licence – Newfoundland and Labrador](https://opendata.gov.nl.ca/public/opendata/page/?page-id=licence).
+
 A peak uses the highest observed count. More than one year can tie. Provincial rank uses competition ranking within the same year and sex. When a provincial name and year has conflicting counts, both values are displayed and excluded from peaks; all derived ranks for that cohort are omitted. Nova Scotia’s Peter record in 1960 is an example. Search ignores case and offers accent-insensitive suggestions. The published series retain their original distinctions. The browser loads only a list of spellings and the selected name’s data shard. Filtering runs in the browser. A shared search URL contains the chosen name, region and sex.
 
 ## Expand or customize
+
+The two rank archives are fixed historical editions. To update them, edit `rankings` in `web/config.json`, install the workbook reader below and Poppler’s `pdftotext`, then run `python3 scripts/rankings.py`. For a new format add a parser and tests. Review the dates, sex headers, positions, spelling groups and coverage notes. Commit the reviewed `web/rankings.json` and matching configuration after testing. Each archive has its own check date. The monthly count refresh, count totals and freshness probe exclude rank-only entries. Git history preserves earlier captures.
 
 Edit `web/config.json` to change the default name, sex, region, source URLs, related links or saved results. To add a permanent result, append a `pages` entry such as `{"slug":"sarah-in-ontario","title":"Sarah in Ontario birth records","name":"Sarah","area":"ontario","sex":"F"}`. Additional source formats must be added in `scripts/refresh.py`. Source year ranges are derived from published records on every refresh.
 

@@ -1,4 +1,4 @@
-import {exactName, findNames, peak} from './model.mjs';
+import {exactName, findNames, peak, rankHistory, bestRank, spellings} from './model.mjs';
 const $ = id => document.getElementById(id);
 const base = new URL('./', import.meta.url);
 const number = new Intl.NumberFormat('en-CA');
@@ -8,15 +8,87 @@ function node(tag, value) {
   return element;
 }
 async function data(path) {
-  const response = await fetch(new URL(path,base));
+  const url=new URL(path,base);
+  url.search=new URL(import.meta.url).search;
+  const response = await fetch(url);
   if (!response.ok) throw new Error('Could not load source data');
   return response.json();
 }
+function nameLink(label, name, area, sex) {
+  const link = node('a',label);
+  link.href = '?' + new URLSearchParams({name,area,sex});
+  return link;
+}
+
+function showRankings(config, archives, area, sex, name) {
+  const comparison = [];
+  for (const source of config.rankings || []) {
+    const archive = archives[source.id];
+    const history = rankHistory(archive.years,sex,name);
+    const best = bestRank(history);
+    const range = history.at(-1).year+'–'+history[0].year;
+    const tr = node('tr'), td = node('td');
+    td.append(nameLink(source.label,name,source.id,sex),node('br'),range);
+    tr.append(td,node('td',best ? '#'+best.rank : 'Unlisted'),node('td',best ? best.years.join(', ') : '—'));
+    comparison.push(tr);
+    if (source.id !== area) continue;
+    $('peak').textContent = best ? 'Highest listed position · #'+best.rank+' in '+best.years.join(', ')+'.' :
+      'This spelling does not appear in these lists. Try another name from the annual list below.';
+    $('interpret').textContent = source.note;
+    $('coverage').textContent = range+' · Archive checked '+archive.checked_at+'. Each position belongs to the full entry. Missing years can still have births with this name.';
+    $('status').textContent = 'Historical top '+source.limit+' · '+history.filter(row=>row.matches.length).length+
+      ' of '+history.length+' years listed. The source gives positions only.';
+    const annual=[];
+    for (const {year,matches} of history) {
+      for (const m of matches.length ? matches : [null]) {
+        const row=node('tr');
+        row.append(node('td',year),node('td',m ? '#'+m.rank : '—'),node('td',m ? m.group : 'Outside the list'));
+        annual.push(row);
+      }
+    }
+    $('rank-annual').replaceChildren(...annual);
+    const yearSelect=$('list-year');
+    const old=yearSelect.value;
+    yearSelect.replaceChildren(...history.map(({year})=>new Option(year,year)));
+    if (archive.years[old]) yearSelect.value=old;
+    function browse(){
+      const names=archive.years[yearSelect.value][sex];
+      $('year-list').replaceChildren(...names.map(group=>{
+        const li=node('li');
+        group.split('/').forEach((part,i)=>{
+          if (i) li.append(' / ');
+          li.append(nameLink(part.trim(),part.trim(),area,sex));
+        });
+        return li;
+      }));
+    }
+    yearSelect.onchange=browse;
+    browse();
+  }
+  $('rank-comparison').replaceChildren(...comparison);
+}
+
 async function start() {
-  const [config,index,names] = await Promise.all([data('config.json'),data('data/index.json'),data('data/names.json')]);
+  const [config,index,names,archiveFile] = await Promise.all([data('config.json'),data('data/index.json'),data('data/names.json'),data('rankings.json').catch(()=>null)]);
+  const archives=archiveFile || {};
+  if (!archiveFile) {
+    $('rank-notice').textContent='The historical rankings could not load. Reload or try the saved histories below.';
+    config.rankings=[];
+  }
+  const known=new Set(names.map(([name])=>name));
+  for (const archive of Object.values(archives)) {
+    for (const pair of Object.values(archive.years)) {
+      for (const group of [...pair.F,...pair.M]) {
+        for (const name of spellings(group)) {
+          if (!known.has(name)) { names.push([name,null]); known.add(name); }
+        }
+      }
+    }
+  }
+  const regions=[...config.sources,...(config.rankings || [])];
   const params = new URLSearchParams(location.search);
-  const areas = new Map(config.sources.map(s => [s.id,s]));
-  $('area').replaceChildren(...config.sources.map(s => new Option(s.label,s.id)));
+  const areas = new Map(regions.map(s => [s.id,s]));
+  $('area').replaceChildren(...regions.map(s => new Option(s.label+(archives[s.id] ? " · rankings" : ""),s.id)));
   $('area').value = areas.has(params.get('area')) ? params.get('area') : config.default.area;
   $('sex').value = ['F','M'].includes(params.get('sex')) ? params.get('sex') : config.default.sex;
   $('name').value = params.get('name') || config.default.name;
@@ -27,8 +99,9 @@ async function start() {
   }
   async function search() {
     const request = ++recency;
-    const match = exactName(names,$('name').value);
+    let match = exactName(names,$('name').value);
     const area = $('area').value, sex = $('sex').value;
+    if (!match && archives[area]) match=[$('name').value.trim().toUpperCase(),null];
     const u = new URL(location.href);
     u.search = new URLSearchParams({name:$('name').value.trim(),area,sex});
     history.replaceState(null,'',u);
@@ -39,17 +112,18 @@ async function start() {
     }
     $('status').textContent = 'Loading name history…';
     try {
-      if (!cache.has(match[1])) cache.set(match[1],await data('data/names/'+match[1]+'.json'));
+      if (match[1] && !cache.has(match[1])) cache.set(match[1],await data('data/names/'+match[1]+'.json'));
       if (request !== recency) return;
-      const histories = cache.get(match[1])[match[0]], source = areas.get(area);
+      const histories = match[1] ? cache.get(match[1])[match[0]] : {}, source = areas.get(area);
       const rows = histories[area+'/'+sex] || [];
       const years = index.coverage[area+'/'+sex];
       const best = peak(rows);
       $('result-title').textContent = match[0] + ' in ' + source.label;
-      $('peak').textContent = best ? 'Highest published count: ' + number.format(best.count) + ' in ' + best.years.join(', ') + '.' :
-        'This source has no comparable count for this name and sex at birth.';
-      $('interpret').textContent = source.note;
-      $('coverage').textContent = years.join('–') + '. A missing count is shown as a gap. Rank 1 is the largest published count in the same sex and year. Ties share a rank.';
+      const ranked = Boolean(archives[area]);
+      $('count-table').hidden = ranked;
+      $('rank-table').hidden = $('browse').hidden = !ranked;
+      $('selected-source').href = '#source-'+area;
+      showRankings(config,archives,area,sex,match[0]);
       const comp = [];
       for (const s of config.sources) {
         const tr = node('tr'), high = peak(histories[s.id+'/'+sex]);
@@ -58,6 +132,14 @@ async function start() {
         td.append(a);tr.append(td,node('td',high ? high.years.join(', ') : '—'),node('td',high ? number.format(high.count) : '—'));comp.push(tr);
       }
       $('comparison').replaceChildren(...comp);
+      if (ranked) {
+        $('result').hidden=false;
+        return;
+      }
+      $('peak').textContent = best ? 'Highest published count: ' + number.format(best.count) + ' in ' + best.years.join(', ') + '.' :
+        'This source has no comparable count for this name and sex at birth.';
+      $('interpret').textContent = source.note;
+      $('coverage').textContent = years.join('–') + '. A dash means no published count. It does not mean zero. Rank 1 is the largest published count in the same sex and year. Ties share a rank.';
       const byYear = new Map(rows.map(row=>[row[0],row]));
       const annual = [];
       for (let y=years[1]; y>=years[0]; y--) {
