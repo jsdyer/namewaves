@@ -29,6 +29,10 @@ try:
         page.on('pageerror',lambda err: errors.append(str(err)))
         page.goto(f'http://127.0.0.1:{server.server_port}/{slug}/')
         expect(page.locator('#peak')).to_contain_text('103 in 1967')
+        expect(page.locator('#reading')).to_contain_text('1967 · 103')
+        page.locator('#year-slider').press('ArrowRight')
+        expect(page.locator('#year-row')).to_have_attribute('href','#annual-1968')
+        assert page.locator('#annual-1968').count()==1
         page.locator('#name').fill('Jennifer')
         page.locator('#sex').select_option('F')
         page.get_by_role('button',name='Find name history').click()
@@ -52,6 +56,10 @@ try:
         page.locator('#area').select_option('manitoba')
         expect(page.locator('#peak')).to_contain_text('Highest listed position')
         expect(page.locator('#count-table')).to_be_hidden()
+        expect(page.locator('#metric')).to_contain_text('position')
+        page.locator('#plot span').last.click()
+        expect(page.locator('#reading')).to_contain_text('2019')
+        assert page.locator('#annual-2019').count()==1
         page.locator('#browse summary').click()
         page.locator('#list-year').select_option('2010')
         expect(page.locator('#year-list li').first).to_have_text('Chloé')

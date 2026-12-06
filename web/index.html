@@ -6,7 +6,14 @@
 <p class="meta">Count series checked {{checked}} · {{count}} published name and year observations. Browse historical rankings in <a href="?name=Liam&amp;area=manitoba&amp;sex=M">Manitoba</a> or <a href="?name=Jackson&amp;area=newfoundland-and-labrador&amp;sex=M">Newfoundland and Labrador</a>.</p>
 <p id="rank-notice" role="status"></p>
 <p id="status" role="status">Loading Jeffrey’s published counts…</p>
-<section id="result" hidden><h2 id="result-title"></h2><p id="peak" class="peak"></p><p id="interpret"></p>
+<section id="result" hidden><h2 id="result-title"></h2><p id="peak" class="peak"></p><section id="wave" hidden>
+<h3 id="metric"></h3><p id="scale"></p>
+<div id="plot" aria-hidden="true"></div>
+<div class="years"><span id="first-year"></span><span id="last-year"></span></div>
+<label for="year-slider">Explore a year</label><input id="year-slider" type="range" step="1">
+<p><strong id="reading"></strong> · <a id="year-row">See the table row</a></p>
+<small><a id="publisher"></a><span id="checked"></span></small>
+</section><p id="interpret"></p>
 <p><a id="selected-source" href="#sources">Source and coverage</a></p>
 <div id="browse" hidden><details><summary>Browse this province’s list by year</summary><label>List year<select id="list-year"></select></label><p>Choose a spelling to see its history. Names on one line share the same published entry.</p><ol id="year-list"></ol></details></div>
 <h3>Highest published counts</h3><div class="scroll"><table><thead><tr><th scope="col">Region</th><th scope="col">Peak year(s)</th><th scope="col">Peak count</th></tr></thead><tbody id="comparison"></tbody></table></div>

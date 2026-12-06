@@ -3,7 +3,7 @@
 Search Canada and seven provinces. Compare peak counts or browse the historical top names in Manitoba and Newfoundland and Labrador. [Open Name Waves](https://coolcode.ca/namewaves/) · [Saved name histories](https://coolcode.ca/namewaves/results/)
 
 <!-- coolcode:guide -->
-Look up Jeffrey in Nova Scotia’s male series or enter another first name. The annual table shows counts, tied ranks and gaps. A gap can mean a suppressed count or a name outside that year’s published list. Cross-region summaries compare each region’s own published peak. Canadian totals include the provinces. Québec counts children eligible for family benefits, including arrivals from outside the province.
+Look up Jeffrey in Nova Scotia’s male series or enter another first name. Move the year slider or tap the chart to read a year and jump to its table row. Count bars scale to the highest published count. In a ranking archive the bar shows the best position for that spelling, with first place tallest. Grey marks preserve years without a plotted value. The annual table shows counts, tied ranks and gaps. A gap can mean a suppressed count or a name outside that year’s published list. Cross-region summaries compare each region’s own published peak. Canadian totals include the provinces. Québec counts children eligible for family benefits, including arrivals from outside the province.
 Choose Manitoba to browse its 2005–2019 top tens or Newfoundland and Labrador for its 2003–2020 top 100. Try Jackson and select a year to explore other names. A position belongs to the full spelling group. These historical lists provide ranks only. A missing entry means the name was outside the published list and cannot be treated as zero.
 <!-- /coolcode:guide -->
 

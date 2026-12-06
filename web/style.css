@@ -8,3 +8,15 @@
 #browse label{margin-top:.7rem;max-width:10rem}
 #year-list{line-height:1.75;overflow-wrap:anywhere}
 #lookup select{min-width:0;width:100%}
+#wave{background:#fff;border:1px solid var(--rule);border-radius:.8rem;padding:clamp(.85rem,3vw,1.6rem);overflow-wrap:anywhere}
+#scale{color:var(--muted);font-size:.95rem}
+#plot{display:flex;align-items:flex-end;gap:1px;height:clamp(9rem,23vw,15rem);background:repeating-linear-gradient(to top,#ebe5e6 0 1px,transparent 1px 25%);cursor:crosshair}
+#plot span{flex:1 1 0;min-width:0;min-height:2px;background:#803659;border-radius:.16rem .16rem 0 0}
+#plot .gap{height:4px;background:#858086}
+#plot .chosen{outline:2px solid #004541;background:#00756c;outline-offset:-1px}
+#plot .gap.chosen{background:#aaa}
+.years{display:flex;justify-content:space-between;color:var(--muted);margin:.4rem 0 .9rem;font-variant-numeric:tabular-nums}
+#year-slider{width:100%;padding:0;margin:0;accent-color:#00756c;cursor:pointer}
+#wave p:last-of-type{margin:.15rem 0 .65rem}
+tr:target{background:#ffedba;scroll-margin-top:5rem}
+#result-title{overflow-wrap:anywhere}

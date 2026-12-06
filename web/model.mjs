@@ -42,3 +42,13 @@ export function bestRank(history) {
   const rank = Math.min(...ranks);
   return {rank,years:history.filter(row=>row.matches.some(m=>m.rank===rank)).map(row=>row.year).reverse()};
 }
+
+// Preserve every calendar year. A withheld value or a gap must never plot as zero.
+export function annualPoints(rows,[first,last]){
+  const byYear=new Map(rows.map(row=>[row[0],row]));
+  return Array.from({length:last-first+1},(_,i)=>{
+    const year=first+i, row=byYear.get(year);
+    if(Number.isInteger(row?.[1]))return {year,value:row[1],rank:row[2]};
+    return {year,value:null,note:row?.[3]==='<5'?'Fewer than 5':row?.[3]?'Conflicting counts in the source':'No published count'};
+  });
+}

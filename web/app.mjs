@@ -1,4 +1,4 @@
-import {exactName, findNames, peak, rankHistory, bestRank, spellings} from './model.mjs';
+import {annualPoints, exactName, findNames, peak, rankHistory, bestRank, spellings} from './model.mjs';
 const $ = id => document.getElementById(id);
 const base = new URL('./', import.meta.url);
 const number = new Intl.NumberFormat('en-CA');
@@ -20,6 +20,52 @@ function nameLink(label, name, area, sex) {
   return link;
 }
 
+function plot(points, ranked, limit, source, checked){
+  const plot=$('plot'), slider=$('year-slider');
+  const peak=ranked ? Math.min(...points.map(p=>p.value??Infinity)) : Math.max(...points.map(p=>p.value??-Infinity));
+  $('wave').hidden=!Number.isFinite(peak);
+  if($('wave').hidden)return;
+  const first=points[0].year,last=points.at(-1).year;
+  $('metric').textContent=ranked?'Best listed position each year':'Published count each year';
+  $('scale').textContent=(ranked?'Taller bars mean a better position, with #1 at the top.':'The tallest bar represents '+number.format(peak)+'.')+
+    ' Grey marks indicate years without a plotted value. Select a year below or tap its bar.';
+  $('first-year').textContent=first;
+  $('last-year').textContent=last;
+  $('publisher').href=source.url;
+  $('publisher').textContent=source.source;
+  $('checked').textContent=' · Checked '+checked.slice(0,10);
+  slider.min=first;slider.max=last;
+  slider.value=points.find(p=>p.value===peak).year;
+  function detail(p){
+    if(p.value===null)return p.note;
+    if(ranked)return p.note;
+    return number.format(p.value)+(p.rank?' · Rank '+p.rank:'');
+  }
+  const bars=points.map(p=>{
+    const bar=node('span');
+    bar.title=p.year+' · '+detail(p);
+    if(p.value===null)bar.className='gap';
+    else bar.style.height=(100*(ranked?(limit+1-p.value)/limit:p.value/Math.max(peak,1)))+'%';
+    return bar;
+  });
+  plot.replaceChildren(...bars);
+  function select(){
+    const i=Number(slider.value)-first,p=points[i];
+    const label=p.year+' · '+detail(p);
+    bars.forEach((bar,j)=>bar.classList.toggle('chosen',j===i));
+    $('reading').textContent=label;
+    slider.setAttribute('aria-valuetext',label);
+    $('year-row').href='#annual-'+p.year;
+  }
+  slider.oninput=select;
+  plot.onclick=event=>{
+    const rect=plot.getBoundingClientRect();
+    slider.value=first+Math.floor(points.length*(event.clientX-rect.left)/rect.width);
+    select();
+  };
+  select();
+}
+
 function showRankings(config, archives, area, sex, name) {
   const comparison = [];
   for (const source of config.rankings || []) {
@@ -38,10 +84,15 @@ function showRankings(config, archives, area, sex, name) {
     $('coverage').textContent = range+' · Archive checked '+archive.checked_at+'. Each position belongs to the full entry. Missing years can still have births with this name.';
     $('status').textContent = 'Historical top '+source.limit+' · '+history.filter(row=>row.matches.length).length+
       ' of '+history.length+' years listed. The source gives positions only.';
+    plot(history.slice().reverse().map(({year,matches})=>({
+      year:Number(year),value:matches[0]?.rank??null,
+      note:matches.map(m=>'#'+m.rank+' '+m.group).join(' / ')||'Outside the published list'
+    })),true,source.limit,source,archive.checked_at);
     const annual=[];
     for (const {year,matches} of history) {
       for (const m of matches.length ? matches : [null]) {
         const row=node('tr');
+        if(m===matches[0] || !m)row.id='annual-'+year;
         row.append(node('td',year),node('td',m ? '#'+m.rank : '—'),node('td',m ? m.group : 'Outside the list'));
         annual.push(row);
       }
@@ -106,6 +157,7 @@ async function start() {
     u.search = new URLSearchParams({name:$('name').value.trim(),area,sex});
     history.replaceState(null,'',u);
     $('result').hidden = true;
+    $('annual').replaceChildren();$('rank-annual').replaceChildren();
     if (!match) {
       $('status').textContent = 'No exact published name matches this spelling. Try a suggested name or check its accents.';
       return;
@@ -118,7 +170,7 @@ async function start() {
       const rows = histories[area+'/'+sex] || [];
       const years = index.coverage[area+'/'+sex];
       const best = peak(rows);
-      $('result-title').textContent = match[0] + ' in ' + source.label;
+      $('result-title').textContent = match[0] + ' in ' + source.label+' · '+(sex==='F'?'Female':'Male');
       const ranked = Boolean(archives[area]);
       $('count-table').hidden = ranked;
       $('rank-table').hidden = $('browse').hidden = !ranked;
@@ -140,6 +192,7 @@ async function start() {
         'This source has no comparable count for this name and sex at birth.';
       $('interpret').textContent = source.note;
       $('coverage').textContent = years.join('–') + '. A dash means no published count. It does not mean zero. Rank 1 is the largest published count in the same sex and year. Ties share a rank.';
+      plot(annualPoints(rows,years),false,null,source,index.checked_at);
       const byYear = new Map(rows.map(row=>[row[0],row]));
       const annual = [];
       for (let y=years[1]; y>=years[0]; y--) {
@@ -151,6 +204,7 @@ async function start() {
           bar.style.width = (100 * r[1]/best.count) + '%';barCell.append(bar);
         } else if (r?.[3] === '<5') displayed = 'Fewer than 5';
         else if (r?.[3]) displayed = 'Conflicting source counts: ' + r[3].join(' and ');
+        tr.id='annual-'+y;
         tr.append(node('td',y),node('td',displayed),node('td',r?.[2] || '—'),barCell);
         annual.push(tr);
       }
@@ -162,7 +216,14 @@ async function start() {
     }
   }
   $('name').addEventListener('input',setOptions);
-  $('lookup').addEventListener('submit',event=>{event.preventDefault();search();});
+  $('lookup').addEventListener('submit',async event=>{
+    event.preventDefault();
+    await search();
+    const target=$('result').hidden ? $('status') : $('result-title');
+    target.tabIndex=-1;
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:'start'});
+  });
   for (const id of ['sex','area']) $(id).addEventListener('change',search);
   setOptions();await search();
 }

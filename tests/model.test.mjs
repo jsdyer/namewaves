@@ -23,3 +23,10 @@ test('a spelling can share a position and appear in a second group without creat
   assert.deepEqual(bestRank(rows),{rank:1,years:['2012']});
   assert.equal(bestRank(rankHistory(data,'M','JANE')),null);
 });
+import {annualPoints} from '../web/model.mjs';
+test('the chart distinguishes withheld, missing, disputed and numeric years',()=>{
+  const rows=[[2000,5,1],[2002,null,null,'<5'],[2003,null,null,[5,6]]];
+  const points=annualPoints(rows,[2000,2003]);
+  assert.deepEqual(points.map(p=>p.value),[5,null,null,null]);
+  assert.deepEqual(points.slice(1).map(p=>p.note),['No published count','Fewer than 5','Conflicting counts in the source']);
+});
