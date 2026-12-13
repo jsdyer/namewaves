@@ -52,3 +52,38 @@ export function annualPoints(rows,[first,last]){
     return {year,value:null,note:row?.[3]==='<5'?'Fewer than 5':row?.[3]?'Conflicting counts in the source':'No published count'};
   });
 }
+
+// Match the Canadian accent convention without merging original Icelandic labels.
+export function pairedNames(records, groups) {
+  const bySpelling = new Map();
+  const iceland = groups.map(group => {
+    const entry = {...group, matches:[]};
+    for (const label of spellings(group.group)) {
+      const key = fold(label);
+      if (!bySpelling.has(key)) bySpelling.set(key, []);
+      if (!bySpelling.get(key).includes(entry)) bySpelling.get(key).push(entry);
+    }
+    return entry;
+  });
+  const canada = records.map(([name,count,rank,shard]) => {
+    const ca = {name,count,rank,shard};
+    const matches=bySpelling.get(fold(name)) || [];
+    matches.forEach(item=>item.matches.push(ca));
+    return {ca, matches};
+  });
+  return {canada, iceland, shared:canada.filter(item=>item.matches.length)};
+}
+
+export function nameChoices(lists, query) {
+  const key = fold(query);
+  const choices = new Set();
+  const starts = new Set();
+  function add(label) {
+    const value = fold(label);
+    if (value===key) choices.add(label);
+    else if (starts.size<20 && value.startsWith(key)) starts.add(label);
+  }
+  for (const {ca} of lists.canada) add(ca.name);
+  for (const {group} of lists.iceland) group.split('/').forEach(add);
+  return [...choices, ...starts];
+}

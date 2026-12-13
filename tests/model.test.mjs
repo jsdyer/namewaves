@@ -30,3 +30,27 @@ test('the chart distinguishes withheld, missing, disputed and numeric years',()=
   assert.deepEqual(points.map(p=>p.value),[5,null,null,null]);
   assert.deepEqual(points.slice(1).map(p=>p.note),['No published count','Fewer than 5','Conflicting counts in the source']);
 });
+
+import {pairedNames,nameChoices} from '../web/model.mjs';
+test('a group may match separate Canadian spellings without duplicating its count',()=>{
+  const lists=pairedNames([['EMILIA',477,52,'ab'],['EMELIA',58,507,'bb'],['NOEMIE',5,3100,'cd']],
+                          [{group:'Emilía/Emelía',rank:'1',count:32},{group:'Katla',rank:'7-8',count:24}]);
+  assert.equal(lists.canada.length,3);
+  assert.equal(lists.shared.length,2);
+  assert.equal(lists.iceland[0].matches.length,2);
+  assert.equal(lists.iceland[0].count,32);
+  assert.equal(lists.canada[1].matches[0],lists.canada[0].matches[0]);
+  assert.deepEqual(lists.iceland[1].matches,[]);
+  assert.deepEqual(lists.canada[2].matches,[]);
+  assert.deepEqual(nameChoices(lists,'emilía'),['EMILIA','Emilía']);
+  assert.deepEqual(nameChoices(lists,'kat'),['Katla']);
+});
+
+test('ties, alternate accent forms within one group and extra records are preserved',()=>{
+  const groups=[{group:'Róbert/Robert',rank:'26-31',count:17},{group:'Sölvi',rank:'1',count:60}];
+  const lists=pairedNames([['ROBERT',107,161,'ff'],['SOLVI',8,2029,'ae']],groups);
+  assert.equal(lists.shared[0].matches.length,1);
+  assert.equal(lists.shared[0].matches[0].rank,'26-31');
+  assert.equal(lists.shared[1].matches[0].group,'Sölvi');
+  assert.equal(lists.iceland[0].matches.length,1);
+});

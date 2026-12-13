@@ -198,5 +198,41 @@
         "sex": "M"
       }
     }
-  ]
+  ],
+  "iceland": {
+    "year": 2021,
+    "default": {
+      "M": "Oliver",
+      "F": "Emma"
+    },
+    "pageSize": 10,
+    "id": "iceland",
+    "label": "Iceland",
+    "creator": "Statistics Iceland",
+    "source": "Statistics Iceland, 2021 first names · Male (MAN11103)",
+    "url": "https://px.hagstofa.is/pxen/pxweb/en/Ibuar/Ibuar__Faeddirdanir__Nofn__x_nofneldra/MAN11103.px/",
+    "also": "https://px.hagstofa.is/pxen/pxweb/en/Ibuar/Ibuar__Faeddirdanir__Nofn__x_nofneldra/MAN11113.px/",
+    "alsoLabel": "Female (MAN11113)",
+    "licenseUrl": "https://statice.is/publications/open-data-access/",
+    "license": "Statistics Iceland open data · CC BY 4.0",
+    "note": "First names of babies born in 2021 as recorded on July 1, 2022. Tied ranks and slash-separated spellings are published together. CoolCode matches spellings to Statistics Canada after removing accents. Iceland’s published list covers leading names only.",
+    "endpoints": {
+      "M": "https://px.hagstofa.is/pxen/api/v1/en/Ibuar/Faeddirdanir/Nofn/x_nofneldra/MAN11103.px",
+      "F": "https://px.hagstofa.is/pxen/api/v1/en/Ibuar/Faeddirdanir/Nofn/x_nofneldra/MAN11113.px"
+    },
+    "examples": {
+      "M": [
+        "Oliver",
+        "Aron",
+        "Atlas",
+        "Jökull"
+      ],
+      "F": [
+        "Emma",
+        "Sara",
+        "Freyja",
+        "Emilía"
+      ]
+    }
+  }
 }

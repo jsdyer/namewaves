@@ -7,6 +7,7 @@ import json
 import unicodedata
 from zipfile import ZipFile
 from capture import ROOT, capture, write_json
+from iceland import stage_iceland
 
 
 def normalized(name):
@@ -164,6 +165,7 @@ def refresh():
             buckets[shard][name] = {k: sorted(v) for k,v in histories.items()}
         for shard, records in buckets.items():
             write_json(stage / 'names' / (shard + '.json'), records)
+        stage_iceland(stage, cfg['iceland'])
         write_json(stage / 'names.json', entries)
         write_json(stage / 'index.json', {'checked_at':checked,'count':count,'names':len(entries),
                  'coverage':{key:[min(y), max(y)] for key,y in sorted(years.items())}})

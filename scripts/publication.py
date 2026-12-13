@@ -6,6 +6,8 @@ from pathlib import Path
 import re
 import shutil
 from rankings import ranking_pages
+from iceland import canadian_index
+from capture import write_json
 from xml.etree import ElementTree as ET
 from search_metadata import add_search_metadata
 
@@ -27,11 +29,11 @@ def load(path):
 
 def sources(config):
     entries = []
-    for provider in config['sources'] + config.get('rankings', []):
-        extra = ' · ' + link(provider['also'], 'Second source file') if 'also' in provider else ''
-        downloads = ' · '.join(link(url, f'Download {name}') for name, url in provider['files'].items())
+    for provider in config['sources'] + config.get('rankings', []) + [config['iceland']]:
+        extra = ' · ' + link(provider['also'], provider.get('alsoLabel', 'Second source file')) if 'also' in provider else ''
+        downloads = ' · '.join(link(url, f'Download {name}') for name, url in provider.get('files', {}).items())
         entries.append(f'<li id="source-{esc(provider["id"])}">' + link(provider['url'], provider['source']) + extra + ' · ' +
-                       link(provider['licenseUrl'], provider['license']) + ' · ' + downloads + '<p>' + esc(provider['note']) + '</p></li>')
+                       link(provider['licenseUrl'], provider['license']) + (' · ' + downloads if downloads else '') + '<p>' + esc(provider['note']) + '</p></li>')
     return '<ul>' + ''.join(entries) + '</ul>'
 
 
@@ -46,13 +48,21 @@ def publish(make_pages):
     if dist.exists():
         shutil.rmtree(dist)
     shutil.copytree(web, dist)
+    edition = load(web / 'data/iceland.json')
+    if edition['year'] != config['iceland']['year']:
+        raise ValueError('Check Iceland birth year')
+    write_json(dist / 'data/birth-cohort.json', canadian_index(web / 'data', edition['year']))
     # Keep imports and lookup data on the same release when a visitor returns.
     digest = hashlib.sha256()
-    for filename in ('app.mjs','model.mjs','style.css','config.json','rankings.json','data/index.json'):
+    for filename in ('app.mjs','model.mjs','iceland.mjs','data/birth-cohort.json','data/iceland.json','style.css','config.json','rankings.json','data/index.json'):
         digest.update((dist/filename).read_bytes())
     version = digest.hexdigest()[:16]
-    app = dist/'app.mjs'
-    app.write_text(app.read_text().replace("'./model.mjs'", f"'./model.mjs?v={version}'"))
+    for script in ['app.mjs', 'iceland.mjs']:
+        app = dist / script
+        text = app.read_text()
+        for module in ('model.mjs', 'iceland.mjs'):
+            text = text.replace(f"'./{module}'", f"'./{module}?v={version}'")
+        app.write_text(text)
     paths = set()
     related = ' · '.join(link(url, title) for title, url in config['related'])
     listed = []
@@ -64,8 +74,12 @@ def publish(make_pages):
         'creator': {'@type': 'Organization', 'name': source['creator']},
         'license': source['licenseUrl'],
         'distribution': [{'@type': 'DataDownload', 'contentUrl': url}
-                         for url in source['files'].values()],
-    } for source in config['sources'] + config.get('rankings', [])]
+                         for url in source.get('files', {}).values()],
+    } for source in config['sources'] + config.get('rankings', []) + [config['iceland']]]
+
+    for dataset in datasets:
+        if not dataset['distribution']:
+            del dataset['distribution']
 
     def render(path, heading, description, body, application=False):
         if path in paths:

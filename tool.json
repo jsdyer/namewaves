@@ -1,7 +1,7 @@
 {
   "id": "namewaves",
   "title": "Name Waves",
-  "description": "Look up a first name in Canada and seven provinces. Compare peak years, see annual counts and explore historical rankings in Manitoba and Newfoundland and Labrador.",
+  "description": "Look up a first name in Canada and seven provinces. Compare peak years, browse historical rankings or find out which names Canada and Iceland shared in 2021.",
   "category": "explorers",
   "tags": [
     "Canada",
@@ -11,7 +11,11 @@
     "history",
     "Manitoba",
     "Newfoundland and Labrador",
-    "baby name rankings"
+    "baby name rankings",
+    "Iceland",
+    "Icelandic names",
+    "Oliver",
+    "2021"
   ],
   "icon": "chart-no-axes-combined",
   "url": "/namewaves/",
@@ -20,8 +24,8 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "Statistics Canada and five provinces publish counts. Separate historical lists give ranks for Manitoba and Newfoundland and Labrador.",
-    "cadence": "Monthly count checks, fixed historical rankings",
+    "detail": "Statistics Canada and five provinces publish counts. Manitoba and Newfoundland and Labrador have historical rankings. Compare Canada with Statistics Iceland for babies born in 2021.",
+    "cadence": "Monthly count checks including Iceland’s 2021 tables, fixed provincial rankings",
     "probes": [
       {
         "label": "Source checked",

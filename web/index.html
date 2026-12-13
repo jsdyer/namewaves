@@ -1,3 +1,54 @@
+<nav class="views" aria-label="Name views">
+  <a href="./" id="home-tab" aria-current="page">Canadian histories</a>
+  <a href="?view=iceland" id="iceland-tab">Canada &amp; Iceland · 2021</a>
+</nav>
+<div id="iceland-view" hidden>
+  <form id="ice-search">
+    <label>First name<input id="ice-name" type="search" list="ice-options" autocomplete="off" placeholder="Try Oliver or Óliver"></label>
+    <datalist id="ice-options"></datalist>
+    <label>Sex at birth<select id="ice-sex"><option value="M">Male</option><option value="F">Female</option></select></label>
+    <button>Compare</button>
+  </form>
+  <div class="examples"><span>Try</span><span id="ice-examples"></span><button type="button" class="secondary" id="random-name">Surprise me</button></div>
+  <p role="status" id="ice-status">Loading the published lists…</p>
+  <div id="ice-detail" hidden>
+    <div class="pair">
+      <article><h2>Canada <span>2021</span></h2><p class="entry" id="ca-name"></p><div id="ca-detail"></div>
+      <a id="ca-evidence">Statistics Canada</a></article>
+      <article><h2>Iceland <span>2021</span></h2><p class="entry" id="is-name"></p><div id="is-detail"></div>
+      <a id="is-evidence">Statistics Iceland</a></article>
+    </div>
+    <p id="ice-note"></p>
+    <div class="ice-links"><a id="ice-history">Full Canadian history</a><a id="ice-share">Link to this comparison</a></div>
+    <section id="cohort-wave" hidden>
+      <h3 id="cohort-subject"></h3>
+      <div id="cohort-bars" aria-hidden="true"></div>
+      <div class="years"><span id="cohort-first"></span><span id="cohort-last"></span></div>
+      <label for="cohort-slider" id="cohort-year">Explore Canadian counts</label>
+      <input type="range" id="cohort-slider" step="1">
+      <div class="ice-links"><small>Grey marks show gaps. Green marks the selected year.</small><button type="button" id="reset-year" class="secondary">Back to 2021</button></div>
+    </section>
+    <p id="cohort-error" role="status"></p>
+  </div>
+  <section id="ice-lists" hidden>
+    <h2>Browse the 2021 lists</h2>
+    <label>Browse by<select id="ice-order">
+      <option value="shared">Both lists · Canadian rank</option>
+      <option value="canada">All published Canadian names</option>
+      <option value="iceland">Iceland’s published groups</option>
+    </select></label>
+    <p id="ice-tally" class="meta" role="status"></p>
+    <table id="ice-table"><thead><tr><th>Canada</th><th>Iceland</th></tr></thead><tbody></tbody></table>
+    <div class="pager"><button type="button" id="ice-prev" class="secondary">Previous</button><button type="button" id="ice-next" class="secondary">Next</button></div>
+  </section>
+  <h3>How to read these lists</h3>
+  <p>Canada records the first name at birth and removes accents. Iceland reports leading first names as recorded on July 1, 2022 for babies born in 2021. Each rank is within the chosen sex and country. Rank is useful here because the populations differ in size.</p>
+  <p>CoolCode matches spellings after removing accents and ignoring case. The Icelandic names come from <a href="#source-iceland">Statistics Iceland</a> under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Each country retains its own labels. A dash means no published match. Canada withholds counts below five and estimates some small Québec counts. Any rank or count for a slash-separated group belongs to the whole group.</p>
+  <p>An Icelandic position for 2020 comes from the number in parentheses in the 2021 table. Canadian ranks come from the Rank column for that year. The green bar and slider explore Canada alone.</p>
+  <p class="meta" id="ice-checked"></p>
+  <p class="meta">Search runs in your browser using files from CoolCode. The name and sex are included in the link you share.</p>
+</div>
+<div id="home-view">
 <form id="lookup">
 <label>First name<input id="name" name="name" type="search" value="Jeffrey" list="suggestions" required autocomplete="off"></label><datalist id="suggestions"></datalist>
 <label>Region<select id="area" name="area"><option value="nova-scotia">Nova Scotia</option><option value="ontario">Ontario</option><option value="canada">Canada</option></select></label>
@@ -22,3 +73,4 @@
 <h3>Annual series</h3><p id="coverage" class="meta"></p><div id="rank-table" class="scroll" hidden><table><thead><tr><th>Year</th><th>Position</th><th>Published spelling or group</th></tr></thead><tbody id="rank-annual"></tbody></table></div>
 <div id="count-table" class="scroll"><table><thead><tr><th>Year</th><th>Published count</th><th>Rank</th><th aria-label="Count relative to the largest observed count"></th></tr></thead><tbody id="annual"></tbody></table></div></section>
 <h2>Saved name histories</h2>{{saved}}
+</div>

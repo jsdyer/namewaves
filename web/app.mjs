@@ -156,6 +156,9 @@ async function start() {
     const u = new URL(location.href);
     u.search = new URLSearchParams({name:$('name').value.trim(),area,sex});
     history.replaceState(null,'',u);
+    if (params.has('name') || $('name').value.trim()!==config.default.name || sex!==config.default.sex) {
+      $('iceland-tab').href='?'+new URLSearchParams({view:'iceland',name:$('name').value.trim(),sex});
+    } else $('iceland-tab').href='?view=iceland';
     $('result').hidden = true;
     $('annual').replaceChildren();$('rank-annual').replaceChildren();
     if (!match) {
@@ -227,4 +230,18 @@ async function start() {
   for (const id of ['sex','area']) $(id).addEventListener('change',search);
   setOptions();await search();
 }
-start().catch(()=>{$('status').textContent='The lookup could not load. The saved name histories below are available.';});
+if (new URLSearchParams(location.search).get('view') === 'iceland') {
+  $('home-view').hidden=true;
+  $('iceland-view').hidden=false;
+  $('iceland-tab').setAttribute('aria-current','page');
+  $('home-tab').removeAttribute('aria-current');
+  document.querySelector('h1').textContent='Baby names in Canada and Iceland';
+  document.querySelector('.intro').textContent='Which names were popular in both countries for babies born in 2021?';
+  Promise.all([import('./iceland.mjs'),data('config.json'),data('data/index.json'),
+               data('data/birth-cohort.json'),data('data/iceland.json')])
+    .then(([module,config,index,cohort,iceland]) =>
+      module.explore(config,index,cohort,iceland,{data,node,$}))
+    .catch(()=>{$('ice-status').textContent='The comparison could not load. Reload or open Canadian histories.';});
+} else {
+  start().catch(()=>{$('status').textContent='The lookup could not load. The saved name histories below are available.';});
+}
