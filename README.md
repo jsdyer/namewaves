@@ -11,7 +11,7 @@ Choose Canada & Iceland to compare babies born in 2021. Oliver in Canada and Ól
 ## Sources and interpretation
 
 - [Statistics Canada, Table 17-10-0147-01](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1710014701) supplies national frequency and rank by sex at birth from 1991. The source removes accents, suppresses small frequencies and imputes some small Québec counts. See the table’s notes and [Statistics Canada Open Licence](https://www.statcan.gc.ca/en/reference/licence).
-- [Nova Scotia Top Twenty Baby Names](https://data.novascotia.ca/Population-and-Demographics/NS-Top-Twenty-Baby-Names-1920-Current/emf8-vmuy) covers 1920 onward and reports its top twenty names for each sex. [Nova Scotia Open Government Licence](https://novascotia.ca/opendata/licence.asp).
+- [Nova Scotia Top Twenty Baby Names](https://data.novascotia.ca/Population-and-Demographics/NS-Top-Twenty-Baby-Names-1920-Current/emf8-vmuy) covers 1920 onward and reports its top twenty names for each sex. The version 3 export is checked for both lists in every year. A shorter series is held for review. [Nova Scotia Open Government Licence](https://novascotia.ca/opendata/licence.asp).
 - [Ontario female](https://data.ontario.ca/dataset/ontario-top-baby-names-female) and [male](https://data.ontario.ca/dataset/ontario-top-baby-names-male) series publish counts of five or more. Their first published years differ. [Open Government Licence – Ontario](https://www.ontario.ca/page/open-government-licence-ontario).
 
 - BC Vital Statistics publishes counts of five or more in its historical boys’ and girls’ files. Alberta publishes counts down to one in its two workbooks. Alberta ranks come from the workbook.

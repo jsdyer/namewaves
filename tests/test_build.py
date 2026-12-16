@@ -6,9 +6,29 @@ import unittest
 from xml.etree import ElementTree
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 from build import build, pages, peak, ROOT
-from refresh import provincial
+from refresh import nova_scotia, provincial
 
 class NameWavesTests(unittest.TestCase):
+    def test_nova_scotia_rejects_partial_csv_and_lost_years(self):
+        source = next(s for s in json.loads((ROOT/'web/config.json').read_text())['sources'] if s['id'] == 'nova-scotia')
+        self.assertEqual(source['files']['ns.csv'], 'https://data.novascotia.ca/api/v3/views/emf8-vmuy/export.csv')
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'ns.csv'
+            rows = [f'{year},{sex},NAME{i},10' for year in (1920, 1921) for sex in 'FM' for i in range(20)]
+            def sample(lines):
+                path.write_text('YEAR,SEX,FIRST NAME,COUNT\n' + '\n'.join(lines) + '\n')
+                return nova_scotia(path, 1920)
+            self.assertEqual(len(sample(rows[::-1])), 80)
+            self.assertEqual(len(sample(rows + ['1921,M,EXTRA,10'])), 81)
+            with self.assertRaisesRegex(ValueError, 'coverage'):
+                nova_scotia(path, 1922)
+            with self.assertRaisesRegex(ValueError, 'Incomplete'):
+                sample(rows[:-1])
+            with self.assertRaisesRegex(ValueError, 'Incomplete'):
+                sample(rows[40:])
+            conflicts = sample(rows[:-1] + ['1921,M,NAME0,8'])
+            self.assertIn(('NAME0','nova-scotia','M',[1921,None,None,[8,10]]), conflicts)
+
     def test_conflict_does_not_create_a_rank_or_peak(self):
         with tempfile.TemporaryDirectory() as tmp:
             path=Path(tmp)/'sample.csv'

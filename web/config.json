@@ -28,7 +28,7 @@
       "licenseUrl": "https://novascotia.ca/opendata/licence.asp",
       "note": "The province publishes its top twenty names per sex and year. An omitted year means the name has no row in the published list.",
       "files": {
-        "ns.csv": "https://data.novascotia.ca/api/views/emf8-vmuy/rows.csv?accessType=DOWNLOAD"
+        "ns.csv": "https://data.novascotia.ca/api/v3/views/emf8-vmuy/export.csv"
       },
       "creator": "Government of Nova Scotia"
     },

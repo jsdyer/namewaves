@@ -49,6 +49,24 @@ def provincial(files, series, name_field, year_field, count_field, sex_field=Non
                 yield name, series, sex, [year, count, ranks.get(count)]
 
 
+def nova_scotia(path, last_year):
+    """Validate both top-twenty lists per year, allowing ties and conflicting counts."""
+    entries = list(provincial([(path, None)], 'nova-scotia', 'FIRST NAME', 'YEAR', 'COUNT', 'SEX'))
+    sizes = defaultdict(int)
+    for _, _, sex, row in entries:
+        # The province lists Peter twice in 1960 with different frequencies.
+        # Both entries count towards list coverage. Neither becomes a chosen count.
+        sizes[row[0], sex] += len(row[3]) if len(row) > 3 else 1
+    latest = max((year for year, _ in sizes), default=0)
+    if latest < last_year or any(year < 1920 or year > 9999 for year, _ in sizes):
+        raise ValueError('Review Nova Scotia name coverage')
+    for year in range(1920, latest + 1):
+        for sex in ('F', 'M'):
+            if sizes[year, sex] < 20:
+                raise ValueError(f'Incomplete Nova Scotia top twenty for {year} / {sex}')
+    return entries
+
+
 def national(path):
     with ZipFile(path) as z, z.open('17100147.csv') as raw, io.TextIOWrapper(raw, encoding='utf-8-sig', newline='') as file:
         reader = csv.reader(file)
@@ -142,8 +160,11 @@ def refresh():
         grouped = defaultdict(lambda: defaultdict(list))
         years = defaultdict(set)
         count = 0
+        prior = ROOT / 'web/data/index.json'
+        coverage = json.loads(prior.read_text())['coverage'] if prior.exists() else {}
+        last_year = max(coverage.get('nova-scotia/' + sex, [1920, 2025])[1] for sex in ('F', 'M'))
         readers = [national(sources['national.zip']),
-                   provincial([(sources['ns.csv'], None)], 'nova-scotia', 'FIRST NAME', 'YEAR', 'COUNT', 'SEX'),
+                   nova_scotia(sources['ns.csv'], last_year),
                    provincial([(sources['on-m.csv'], 'M'), (sources['on-f.csv'], 'F')],
                               'ontario', 'Name/Nom', 'Year/Année', 'Frequency/Fréquence')]
         readers.extend([wide_province([(sources['bc-f.csv'], 'F'), (sources['bc-m.csv'], 'M')], 'british-columbia'),
