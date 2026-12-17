@@ -6,7 +6,10 @@ Search Canada and seven provinces, then [compare Canada with Iceland in 2021](ht
 Look up Jeffrey in Nova Scotia’s male series or enter another first name. Move the year slider or tap the chart to read a year and jump to its table row. Count bars scale to the highest published count. In a ranking archive the bar shows the best position for that spelling, with first place tallest. Grey marks preserve years without a plotted value. The annual table shows counts, tied ranks and gaps. A gap can mean a suppressed count or a name outside that year’s published list. Cross-region summaries compare each region’s own published peak. Canadian totals include the provinces. Québec counts children eligible for family benefits, including arrivals from outside the province.
 Choose Manitoba to browse its 2005–2019 top tens or Newfoundland and Labrador for its 2003–2020 top 100. Try Jackson and select a year to explore other names. A position belongs to the full spelling group. These historical lists provide ranks only. A missing entry means the name was outside the published list and cannot be treated as zero.
 Choose Canada & Iceland to compare babies born in 2021. Oliver in Canada and Óliver in Iceland both ranked ninth in the male lists. Search either spelling, pick a shared name at random or browse each country’s list. Move the slider to follow the Canadian name through other years. The Icelandic comparison stays in 2021. Canadian records omit accents. Icelandic ties and spelling groups stay together.
+Try Luna in the Canadian female series and select 2020. The link to Pet Name Waves opens the matching Toronto licence rankings. When the selected year has no pet listing, the link shows the latest listed year instead.
 <!-- /coolcode:guide -->
+
+An optional year in a name link selects a published point, with the peak as the fallback. The Toronto comparison reads Pet Name Waves’ public names.json once per page. Only the published spelling, the displayed pet year and rank mode travel in the link. Birth counts and licence counts have different populations. If the index is unavailable, the birth history still works.
 
 ## Sources and interpretation
 

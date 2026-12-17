@@ -1,4 +1,4 @@
-import {annualPoints, exactName, findNames, peak, rankHistory, bestRank, spellings} from './model.mjs';
+import {petListing, annualPoints, exactName, findNames, peak, rankHistory, bestRank, spellings} from './model.mjs';
 const $ = id => document.getElementById(id);
 const base = new URL('./', import.meta.url);
 const number = new Intl.NumberFormat('en-CA');
@@ -20,6 +20,25 @@ function nameLink(label, name, area, sex) {
   return link;
 }
 
+let petData, selectedName, initialYear;
+function showPetListing(year) {
+  const name=selectedName, result=$('pet-match');
+  result.hidden=true;
+  if (!name) return;
+  petData ??= fetch('/petnamewaves/data/names.json',{credentials:'omit',referrerPolicy:'no-referrer'})
+    .then(r=>r.ok?r.json():null).catch(()=>null);
+  petData.then(groups=>{
+    if(!groups || selectedName!==name) return;
+    const found=petListing(groups,name,year);
+    if(!found) return;
+    const a=node('a','See '+name+' in Toronto’s pet rankings →');
+    a.href=found.url;
+    a.referrerPolicy='no-referrer';
+    result.replaceChildren(a,node('br'),found.date+' · '+found.ranks.join(' · ')+' by licence count');
+    result.hidden=false;
+  });
+}
+
 function plot(points, ranked, limit, source, checked){
   const plot=$('plot'), slider=$('year-slider');
   const peak=ranked ? Math.min(...points.map(p=>p.value??Infinity)) : Math.max(...points.map(p=>p.value??-Infinity));
@@ -35,7 +54,8 @@ function plot(points, ranked, limit, source, checked){
   $('publisher').textContent=source.source;
   $('checked').textContent=' · Checked '+checked.slice(0,10);
   slider.min=first;slider.max=last;
-  slider.value=points.find(p=>p.value===peak).year;
+  const requested=points.find(p=>String(p.year)===initialYear && p.value!==null);
+  slider.value=(requested || points.find(p=>p.value===peak)).year;
   function detail(p){
     if(p.value===null)return p.note;
     if(ranked)return p.note;
@@ -54,6 +74,12 @@ function plot(points, ranked, limit, source, checked){
     const label=p.year+' · '+detail(p);
     bars.forEach((bar,j)=>bar.classList.toggle('chosen',j===i));
     $('reading').textContent=label;
+    showPetListing(p.year);
+    const url=new URL(location.href);
+    if(url.searchParams.has('year')) {
+      url.searchParams.set('year',String(p.year));
+      history.replaceState(null,'',url);
+    }
     slider.setAttribute('aria-valuetext',label);
     $('year-row').href='#annual-'+p.year;
   }
@@ -153,8 +179,12 @@ async function start() {
     let match = exactName(names,$('name').value);
     const area = $('area').value, sex = $('sex').value;
     if (!match && archives[area]) match=[$('name').value.trim().toUpperCase(),null];
+    selectedName=null;
+    $('pet-match').hidden=true;
+    initialYear=request===1 ? params.get('year') : '';
     const u = new URL(location.href);
     u.search = new URLSearchParams({name:$('name').value.trim(),area,sex});
+    if(/^\d{4}$/.test(initialYear)) u.searchParams.set('year',initialYear);
     history.replaceState(null,'',u);
     if (params.has('name') || $('name').value.trim()!==config.default.name || sex!==config.default.sex) {
       $('iceland-tab').href='?'+new URLSearchParams({view:'iceland',name:$('name').value.trim(),sex});
@@ -175,6 +205,8 @@ async function start() {
       const best = peak(rows);
       $('result-title').textContent = match[0] + ' in ' + source.label+' · '+(sex==='F'?'Female':'Male');
       const ranked = Boolean(archives[area]);
+      selectedName=known.has(match[0]) ? match[0] : null;
+      showPetListing();
       $('count-table').hidden = ranked;
       $('rank-table').hidden = $('browse').hidden = !ranked;
       $('selected-source').href = '#source-'+area;

@@ -103,3 +103,5 @@ h1{font-size:clamp(2rem,4.4vw,3.35rem);max-width:32ch;margin-bottom:.55rem}
   #ice-examples{gap:.15rem}
   #ice-status{margin:.5rem 0}
 }
+#pet-match{background:var(--tint);border-radius:.7rem;padding:.8rem 1rem;line-height:1.65;overflow-wrap:anywhere}
+#pet-match a{font-weight:700}

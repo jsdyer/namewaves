@@ -54,3 +54,12 @@ test('ties, alternate accent forms within one group and extra records are preser
   assert.equal(lists.shared[1].matches[0].group,'Sölvi');
   assert.equal(lists.iceland[0].matches.length,1);
 });
+
+import {petListing} from '../web/model.mjs';
+test('offer actual pet rankings for the same spelling, with the displayed fallback year',()=>{
+  const groups={'2020-cat':{rows:[['LUNA',122,2]]},'2022-dog':{rows:[['LUNA',101,1]]}};
+  assert.deepEqual(petListing(groups,'LUNA',2020),{date:'2020',ranks:['Cats #2'],url:'/petnamewaves/#name=LUNA&year=2020&mode=rank'});
+  assert.equal(petListing(groups,'LUNA',1990).date,'2022');
+  for(const v of ['LUN','LÚNA','LUNA & MIA']) assert.equal(petListing(groups,v,2020),null);
+  assert.equal(petListing({'2020-dog':{rows:[['MAX',1,1],['MAX',1,2]]}},'MAX',2020),null);
+});

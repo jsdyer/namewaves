@@ -87,3 +87,19 @@ export function nameChoices(lists, query) {
   for (const {group} of lists.iceland) group.split('/').forEach(add);
   return [...choices, ...starts];
 }
+
+// Match only the actual printed name. Never guess an animal from a baby series.
+export function petListing(groups, name, year) {
+  const lists=new Map();
+  for (const [key,group] of Object.entries(groups)) {
+    const [,date,animal]=/^(\d{4})-(cat|dog)$/.exec(key) || [];
+    if (!date || !Array.isArray(group?.rows)) continue;
+    const hits=group.rows.filter(r=>r?.[0]===name);
+    if(hits.length!==1 || !Number.isSafeInteger(hits[0][2]) || hits[0][2]<1) continue;
+    if(!lists.has(date)) lists.set(date,[]);
+    lists.get(date).push((animal==='cat'?'Cats':'Dogs')+' #'+hits[0][2]);
+  }
+  if(!lists.size) return null;
+  const date=lists.has(String(year)) ? String(year) : [...lists.keys()].sort().at(-1);
+  return {date, ranks:lists.get(date),url:'/petnamewaves/#'+new URLSearchParams({name,year:date,mode:'rank'})};
+}
