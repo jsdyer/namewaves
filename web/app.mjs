@@ -7,6 +7,55 @@ function node(tag, value) {
   if (value !== undefined) element.textContent = value;
   return element;
 }
+// Only names found in the published lists are drawn on the blocks.
+function spell(name) {
+  const letters = Array.from((name || 'ABC').normalize('NFC').toUpperCase());
+  const tiles = $('tiles');
+  tiles.replaceChildren();
+  function add(parent, tag, attributes) {
+    const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [key,value] of Object.entries(attributes)) el.setAttribute(key, value);
+    parent.append(el);
+    return el;
+  }
+  if (letters.length > 12) {
+    // Long spellings stay intact on a single strip.
+    add(tiles,'rect',{x:44,y:42,width:512,height:95,rx:14,fill:'#fff4cb',stroke:'#2e3e77','stroke-width':4});
+    add(tiles,'text',{x:300,y:94,textLength:470,lengthAdjust:'spacingAndGlyphs',fill:'#233363',
+      'text-anchor':'middle','font-size':51}).textContent=letters.join('');
+    return;
+  }
+  const palette = [
+    ['#ff796e','#953444'], ['#ffd470','#ad5b28'], ['#57cdb5','#095755'],
+    ['#bea7ff','#533d8e'], ['#ffabbc','#96344a'], ['#7ccafb','#265c9d']
+  ];
+  const pitch = Math.min(94,520/letters.length);
+  letters.forEach((letter,i)=>{
+    if (!letter.trim()) return;
+    const x=300+(i-(letters.length-1)/2)*pitch;
+    const y=86+Math.sin(x/42)*7;
+    const tilt=[-10,5,-6,10,-9,4][i%6];
+    const group=add(tiles,'g',{transform:'translate('+x+' '+y+') rotate('+tilt+')'});
+    const [face,edge]=palette[i%palette.length];
+    const width=pitch*.91;
+    const height=Math.max(64,width);
+    const rect={x:-width/2,y:-height/2,width,height,rx:width*.105};
+    add(group,'rect',{...rect,transform:'translate(0,6)',fill:edge,stroke:edge,'stroke-width':3});
+    add(group,'rect',{...rect,fill:face,stroke:edge,'stroke-width':3});
+    add(group,'rect',{x:rect.x+5,y:rect.y+5,width:width-10,height:height-10,rx:4,
+      fill:'none',stroke:'#fff4db','stroke-width':2});
+    const fontSize=Math.min(width*.79,height*.79);
+    add(group,'text',{x:0,y:fontSize*.3,fill:'#172e55','font-size':fontSize,
+      'text-anchor':'middle'}).textContent=letter;
+  });
+}
+document.querySelector('header').append(document.querySelector('.views'));
+document.querySelector('.intro').textContent='Compare peak years and rankings across Canada and seven provinces.';
+// Leave space for the hub’s examples without pushing the search below them.
+const comparing = new URLSearchParams(location.search).get('view') === 'iceland';
+$(comparing ? 'ice-search' : 'lookup').after(document.querySelector('.guide'));
+spell();
+
 async function data(path) {
   const url=new URL(path,base);
   url.search=new URL(import.meta.url).search;
@@ -47,7 +96,7 @@ function plot(points, ranked, limit, source, checked){
   const first=points[0].year,last=points.at(-1).year;
   $('metric').textContent=ranked?'Best listed position each year':'Published count each year';
   $('scale').textContent=(ranked?'Taller bars mean a better position, with #1 at the top.':'The tallest bar represents '+number.format(peak)+'.')+
-    ' Grey marks indicate years without a plotted value. Select a year below or tap its bar.';
+    ' Grey marks show gaps. Use the slider for any year, or the arrows to skip gaps.';
   $('first-year').textContent=first;
   $('last-year').textContent=last;
   $('publisher').href=source.url;
@@ -55,7 +104,19 @@ function plot(points, ranked, limit, source, checked){
   $('checked').textContent=' · Checked '+checked.slice(0,10);
   slider.min=first;slider.max=last;
   const requested=points.find(p=>String(p.year)===initialYear && p.value!==null);
-  slider.value=(requested || points.find(p=>p.value===peak)).year;
+  const highest=points.find(p=>p.value===peak).year;
+  slider.value=(requested || {year:highest}).year;
+  $('to-peak').textContent=ranked?'Best rank':'Peak year';
+  $('to-peak').onclick=()=>jump(highest);
+  function jump(year) {
+    slider.value=year;
+    select();
+  }
+  function adjacent(i,step) {
+    for (let j=i+step;j>=0 && j<points.length;j+=step) {
+      if (points[j].value!==null) return points[j].year;
+    }
+  }
   function detail(p){
     if(p.value===null)return p.note;
     if(ranked)return p.note;
@@ -74,12 +135,26 @@ function plot(points, ranked, limit, source, checked){
     const label=p.year+' · '+detail(p);
     bars.forEach((bar,j)=>bar.classList.toggle('chosen',j===i));
     $('reading').textContent=label;
+    plot.style.setProperty('--cursor',100*(i+.5)/bars.length+'%');
+    for (const [id,step] of [['prev-point',-1],['next-point',1]]) {
+      const target=adjacent(i,step);
+      $(id).disabled=target===undefined;
+      $(id).onclick=target===undefined?null:()=>jump(target);
+    }
+    $('to-peak').disabled=p.year===highest;
     showPetListing(p.year);
     const url=new URL(location.href);
     if(url.searchParams.has('year')) {
       url.searchParams.set('year',String(p.year));
       history.replaceState(null,'',url);
     }
+    // Preserve the default URL and offer a shareable year only for published entries.
+    const link=$('year-link');
+    link.hidden=p.value===null;
+    url.hash='';
+    url.searchParams.set('year',String(p.year));
+    link.href=url.href;
+    link.textContent='Link to '+p.year;
     slider.setAttribute('aria-valuetext',label);
     $('year-row').href='#annual-'+p.year;
   }
@@ -191,6 +266,7 @@ async function start() {
     } else $('iceland-tab').href='?view=iceland';
     $('result').hidden = true;
     $('annual').replaceChildren();$('rank-annual').replaceChildren();
+    spell(match && known.has(match[0]) ? match[0] : null);
     if (!match) {
       $('status').textContent = 'No exact published name matches this spelling. Try a suggested name or check its accents.';
       return;
@@ -244,7 +320,7 @@ async function start() {
         annual.push(tr);
       }
       $('annual').replaceChildren(...annual);
-      $('status').textContent = rows.length + ' published year records in the selected series.';
+      $('status').textContent = years.join('–')+' · '+rows.length+(rows.length===1?' year':' years')+' with published records.';
       $('result').hidden = false;
     } catch {
       if (request === recency) $('status').textContent = 'The saved name file could not be loaded. Submit the search to retry.';
@@ -262,7 +338,7 @@ async function start() {
   for (const id of ['sex','area']) $(id).addEventListener('change',search);
   setOptions();await search();
 }
-if (new URLSearchParams(location.search).get('view') === 'iceland') {
+if (comparing) {
   $('home-view').hidden=true;
   $('iceland-view').hidden=false;
   $('iceland-tab').setAttribute('aria-current','page');
@@ -272,7 +348,7 @@ if (new URLSearchParams(location.search).get('view') === 'iceland') {
   Promise.all([import('./iceland.mjs'),data('config.json'),data('data/index.json'),
                data('data/birth-cohort.json'),data('data/iceland.json')])
     .then(([module,config,index,cohort,iceland]) =>
-      module.explore(config,index,cohort,iceland,{data,node,$}))
+      module.explore(config,index,cohort,iceland,{data,node,$,spell}))
     .catch(()=>{$('ice-status').textContent='The comparison could not load. Reload or open Canadian histories.';});
 } else {
   start().catch(()=>{$('status').textContent='The lookup could not load. The saved name histories below are available.';});

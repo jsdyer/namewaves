@@ -33,6 +33,17 @@ try:
         page.locator('#year-slider').press('ArrowRight')
         expect(page.locator('#year-row')).to_have_attribute('href','#annual-1968')
         assert page.locator('#annual-1968').count()==1
+        expect(page.locator('#tiles')).to_have_text(page.locator('#name').input_value().upper())
+        expect(page.locator('#year-link')).to_be_hidden()  # 1968 is a gap
+        page.locator('#next-point').click()
+        expect(page.locator('#year-link')).to_have_text('Link to 1970')
+        page.locator('#year-link').click()
+        expect(page.locator('#reading')).to_contain_text('1970 ·')
+        page.locator('#prev-point').click()
+        expect(page.locator('#reading')).to_contain_text('1967 · 103')
+        page.locator('#next-point').click()
+        page.locator('#to-peak').click()
+        expect(page.locator('#reading')).to_contain_text('1967 · 103')
         page.locator('#name').fill('Jennifer')
         page.locator('#sex').select_option('F')
         page.get_by_role('button',name='Find name history').click()
@@ -57,6 +68,7 @@ try:
         expect(page.locator('#peak')).to_contain_text('Highest listed position')
         expect(page.locator('#count-table')).to_be_hidden()
         expect(page.locator('#metric')).to_contain_text('position')
+        expect(page.locator('#to-peak')).to_have_text('Best rank')
         page.locator('#plot span').last.click()
         expect(page.locator('#reading')).to_contain_text('2019')
         assert page.locator('#annual-2019').count()==1
@@ -85,6 +97,7 @@ try:
         expect(page.locator('#ca-detail')).to_contain_text('1,326 registrations')
         expect(page.locator('#is-detail')).to_contain_text('25 births')
         expect(page.locator('#is-name')).to_have_text('Óliver')
+        expect(page.locator('#tiles')).to_have_text('ÓLIVER')
         expect(page.locator('#ice-note')).to_contain_text('removes accents')
         expect(page.locator('#cohort-year')).to_contain_text('2021 · 1,326')
         page.locator('#cohort-slider').press('ArrowLeft')

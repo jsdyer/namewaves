@@ -4,7 +4,7 @@ const format = n => n.toLocaleString('en-CA');
 const rank = value => '#' + String(value).replace('-', '–');
 const title = value => value.toLowerCase().replace(/(^|[- '])\p{L}/gu, s => s.toUpperCase());
 
-export function explore(config,index,cohort,edition,{data,node,$}) {
+export function explore(config,index,cohort,edition,{data,node,$,spell}) {
   const params=new URLSearchParams(location.search);
   const setup=config.iceland;
   const sex=$('ice-sex'), input=$('ice-name'), order=$('ice-order');
@@ -114,6 +114,7 @@ export function explore(config,index,cohort,edition,{data,node,$}) {
     // match, the visitor can choose among them without inventing a combined rank.
     const paired=ca || (selected?.matches.length===1 ? selected.matches[0] : null);
     const display=paired ? title(paired.name) : selected?.group || raw;
+    spell(selected?.group || paired?.name);
     const query=new URLSearchParams({view:'iceland',name:display,sex:group});
     history.replaceState(null,'','?'+query);
     $('ice-share').href='?'+query;
