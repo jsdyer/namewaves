@@ -5,7 +5,12 @@ export function fold(value) {
 export function findNames(entries, text) {
   const query = fold(text);
   if (!query) return [];
-  return entries.filter(([name]) => fold(name).startsWith(query)).slice(0, 25);
+  const matches=[];
+  for(const entry of entries) {
+    if (fold(entry[0]).startsWith(query)) matches.push(entry);
+    if (matches.length===25) break;
+  }
+  return matches;
 }
 
 export function exactName(entries, text) {
@@ -102,4 +107,47 @@ export function petListing(groups, name, year) {
   if(!lists.size) return null;
   const date=lists.has(String(year)) ? String(year) : [...lists.keys()].sort().at(-1);
   return {date, ranks:lists.get(date),url:'/petnamewaves/#'+new URLSearchParams({name,year:date,mode:'rank'})};
+}
+
+// Both spellings must come from the same source, sex and year window.
+export function matchedYears(left,right,ranked=false) {
+  const rows=[];
+  let first=0,second=0;
+  for (const [i,a] of left.entries()) {
+    const b=right[i];
+    if(!b || b.year!==a.year) throw Error('The calendar years must line up.');
+    if(a.value===null || b.value===null) continue;
+    const diff=(a.value-b.value)*(ranked?-1:1);
+    if(diff>0) first++;
+    if(diff<0) second++;
+    rows.push({year:a.year,gap:Math.abs(diff)});
+  }
+  function extreme(pick) {
+    if(!rows.length)return [];
+    const gap=pick(...rows.map(row=>row.gap));
+    return rows.filter(row=>row.gap===gap).map(row=>row.year);
+  }
+  return {first,second,tied:rows.length-first-second,count:rows.length,
+    widest:extreme(Math.max),nearest:extreme(Math.min)};
+}
+
+export function rankPoints(history) {
+  return history.slice().reverse().map(({year,matches})=>({
+    year:Number(year),value:matches[0]?.rank??null,
+    note:matches.map(m=>'#'+m.rank+' '+m.group).join(' / ')||'Outside the published list'
+  }));
+}
+
+export function seriesCSV(lines,source,sex,ranked) {
+  const escape=value=>{
+    const raw=String(value??'');
+    return '"'+(/^[\t\r\n =+@-]/.test(raw)?"'":"")+raw.replaceAll('"','""')+'"';
+  };
+  const records=[['Spelling','Region','Sex at birth','Year','Published count','Count rank','Best listed position','Entry or coverage note','Source']];
+  for (const {name,points} of lines) {
+    for (const {year,value,rank,note} of points) {
+      records.push([name,source.label,sex,year,ranked?null:value,rank,ranked?value:null,note,source.url]);
+    }
+  }
+  return records.map(record=>record.map(escape).join(',')).join('\r\n')+'\r\n';
 }

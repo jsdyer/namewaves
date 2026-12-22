@@ -9,6 +9,14 @@ Choose Canada & Iceland to compare babies born in 2021. Oliver in Canada and Ól
 Try Luna in the Canadian female series and select 2020. The link to Pet Name Waves opens the matching Toronto licence rankings. When the selected year has no pet listing, the link shows the latest listed year instead.
 <!-- /coolcode:guide -->
 
+## Compare two names
+
+Enter two names, choose one region and sex at birth, and select **Find name history**. Try [Liam and Noah across Canada in 2007](https://coolcode.ca/namewaves/?name=Liam&compare=Noah&area=canada&sex=M&year=2007) or [Emma and Olivia in Manitoba](https://coolcode.ca/namewaves/?name=Emma&compare=Olivia&area=manitoba&sex=F). The two charts share a scale. For historical rankings, the tallest bar represents first place. Each spelling uses its best listed position for the year, including any shared spelling group.
+
+The comparison counts a lead or tie only for years with a published value for each name. Choose the widest or closest gap again to cycle through equally close years. The annual table and CSV retain every year in the series, including gaps. CSV rows record the spelling, region, sex, year, available values, notes and source link. The cross-region summaries and Pet Name Waves link follow the first name.
+
+The lookup runs in the browser. CoolCode serves the spelling index and the data files for the selected names. Searches appear in the address bar. Opening or sharing a result URL sends its name, optional comparison, region, sex and any selected year to CoolCode. The CSV is generated in your browser.
+
 An optional year in a name link selects a published point, with the peak as the fallback. The Toronto comparison reads Pet Name Waves’ public names.json once per page. Only the published spelling, the displayed pet year and rank mode travel in the link. Birth counts and licence counts have different populations. If the index is unavailable, the birth history still works.
 
 ## Sources and interpretation
@@ -32,6 +40,8 @@ A peak uses the highest observed count. More than one year can tie. Provincial r
 For each sex, POST to the public PxWeb endpoint in `web/config.json` with all values of `Rank` and `Unit`, using `json-stat2`. Use the number, preserve the tied position range, and read the parenthetical position as the 2020 rank. On the Canadian side, filter table 17-10-0147-01 to Canada, the selected sex and 2021. Keep its published Frequency and Rank. For the [Oliver example](https://coolcode.ca/namewaves/?view=iceland&name=Oliver&sex=M), OLIVER has 1,326 Canadian registrations and Óliver has 25 in Iceland. Both ranked ninth. A slash-separated Icelandic entry has one group rank and count. A Canadian spelling can match that group, but its count is never added to another spelling. CoolCode matches after removing accent marks and ignoring case, retains the original labels, and leaves missing matches blank. The 2021 comparison file is built locally from the Canadian capture. Visitors’ searches stay in their browser, and shared URLs include the chosen name and sex.
 
 ## Expand or customize
+
+Edit the top-level `examples` array in `web/config.json` to change the suggested pairs. Each item uses `name`, `compare`, `area` (a configured source or ranking ID) and `sex` (`M` or `F`). Test the completed query against the local snapshot. DM Sans, Fraunces and IBM Plex Mono are served locally with their Open Font Licences in `web/fonts/`.
 
 The existing monthly refresh checks Iceland’s fixed 2021 edition alongside Canadian counts. The two Icelandic tables are validated as one pair. If either is unavailable, the job logs a warning and retains both previously checked lists with their original date. The Canadian count probe stays separate. The comparison is also reproducible offline with `MAN11103.px.data.json` and `MAN11113.px.data.json` in the source cache. To recheck just the Icelandic edition, run `python3 scripts/iceland.py` and verify `web/data/iceland.json`. Change `iceland.default`, `examples` or `pageSize` in `web/config.json` for presets and navigation. To introduce another birth year, verify comparable tables, preserve the existing edition, and update the year labels, parser, tests and source notes before publishing.
 

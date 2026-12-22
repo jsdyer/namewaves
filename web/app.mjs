@@ -1,4 +1,4 @@
-import {petListing, annualPoints, exactName, findNames, peak, rankHistory, bestRank, spellings} from './model.mjs';
+import {matchedYears,rankPoints,seriesCSV,petListing, annualPoints, exactName, findNames, peak, rankHistory, bestRank, spellings} from './model.mjs';
 const $ = id => document.getElementById(id);
 const base = new URL('./', import.meta.url);
 const number = new Intl.NumberFormat('en-CA');
@@ -49,11 +49,10 @@ function spell(name) {
       'text-anchor':'middle'}).textContent=letter;
   });
 }
-document.querySelector('header').append(document.querySelector('.views'));
-document.querySelector('.intro').textContent='Compare peak years and rankings across Canada and seven provinces.';
-// Leave space for the hub’s examples without pushing the search below them.
 const comparing = new URLSearchParams(location.search).get('view') === 'iceland';
-$(comparing ? 'ice-search' : 'lookup').after(document.querySelector('.guide'));
+document.querySelector('.hero-text').append(document.querySelector('.views'));
+document.querySelector('.intro').textContent='Find a name’s peak year or compare two first names across Canada and seven provinces.';
+if (comparing) $('ice-art').append(document.querySelector('.name-art'));
 spell();
 
 async function data(path) {
@@ -88,86 +87,173 @@ function showPetListing(year) {
   });
 }
 
-function plot(points, ranked, limit, source, checked){
-  const plot=$('plot'), slider=$('year-slider');
-  const peak=ranked ? Math.min(...points.map(p=>p.value??Infinity)) : Math.max(...points.map(p=>p.value??-Infinity));
-  $('wave').hidden=!Number.isFinite(peak);
-  if($('wave').hidden)return;
+let csvURL, shareURL;
+$('copy').onclick=async()=>{
+  const url=shareURL;
+  try{
+    await navigator.clipboard.writeText(url);
+    if(shareURL===url)$('copy-status').textContent='Link copied';
+  } catch {
+    if(shareURL!==url)return;
+    $('manual').hidden=false;
+    $('manual').value=url;
+    $('manual').select();
+    $('copy-status').textContent='Copy the selected link.';
+  }
+};
+
+function plot(lines,ranked,source,checked,sex){
+  const [{points}]=lines;
+  const paired=lines.length===2;
+  const slider=$('year-slider');
   const first=points[0].year,last=points.at(-1).year;
+  const values=lines.flatMap(line=>line.points.map(p=>p.value).filter(Number.isFinite));
+  const available=year=>lines.some(line=>line.points[year-first]?.value!=null);
+  const peak=ranked ? Math.min(...values) : Math.max(...values);
+  const primary=points.map(p=>p.value).filter(Number.isFinite);
+  const best=ranked?Math.min(...primary):Math.max(...primary);
+  const highest=points.find(p=>p.value===best)?.year;
+  $('wave').hidden=!Number.isFinite(peak);
+  $('pair-story').hidden=!paired;
+  $('second-plot').hidden=$('label-first').hidden=$('label-second').hidden=!paired;
+  $('wave').classList.toggle('paired',paired);
+  $('copy-status').textContent='';
+  $('manual').hidden=true;
+  shareURL=location.href;
+  if(csvURL) URL.revokeObjectURL(csvURL);
+  csvURL=URL.createObjectURL(new Blob([seriesCSV(lines,source,sex,ranked)],{type:'text/csv;charset=utf-8'}));
+  $('csv').href=csvURL;
+  $('csv').download='name-waves-'+source.id+'-'+sex+'.csv';
+  function detail(p){
+    if(p.value===null || ranked)return p.note;
+    return number.format(p.value)+(p.rank?' · Rank '+p.rank:'');
+  }
+  if(paired){
+    const [a,b]=lines;
+    const stats=matchedYears(points,b.points,ranked);
+    const names=[a.name,b.name];
+    const summary=stats.count+' of '+points.length+' years with '+(ranked?'both spellings listed':'counts for both names');
+    $('paired-total').textContent=summary+(stats.count?'.':' in this series. Try another region or spelling.');
+    $('paired-tally').replaceChildren();
+    if(stats.count){
+      [stats.first,stats.second,stats.tied].forEach((count,i)=>{
+        const label=i===2?'Tied':names[i]+(ranked?' ranked higher':' had more');
+        const card=node('div');
+        card.append(node('span',label),node('strong',count+(count===1?' year':' years')));
+        $('paired-tally').append(card);
+      });
+    }
+    for(const id of ['widest','nearest']){
+      const target=stats[id];
+      $(id).hidden=!target.length;
+      $(id).onclick=()=>{
+        const current=target.indexOf(Number(slider.value));
+        jump(target[(current+1)%target.length]);
+      };
+    }
+    $('first-col').textContent=a.name;
+    $('second-col').textContent=b.name;
+    $('both-annual').replaceChildren(...points.map((p,i)=>{
+      const row=node('tr');
+      row.id='annual-'+p.year;
+      row.append(node('td',p.year),node('td',detail(p)),node('td',detail(b.points[i])));
+      return row;
+    }).reverse());
+  }
+  if($('wave').hidden) {
+    const link=new URL(location.href);
+    link.hash='';
+    link.searchParams.delete('year');
+    shareURL=link.href;
+    $('copy').textContent='Copy search link';
+    return;
+  }
   $('metric').textContent=ranked?'Best listed position each year':'Published count each year';
-  $('scale').textContent=(ranked?'Taller bars mean a better position, with #1 at the top.':'The tallest bar represents '+number.format(peak)+'.')+
-    ' Grey marks show gaps. Use the slider for any year, or the arrows to skip gaps.';
+  $('scale').textContent=(ranked?'Taller bars mean a better position. First place fills the chart.':
+    (paired?'Both scales':'The bars')+' run from 0 to '+number.format(peak)+'.')+
+    ' Grey marks show gaps. Choose a bar or move the slider. Arrows skip empty years.';
   $('first-year').textContent=first;
   $('last-year').textContent=last;
   $('publisher').href=source.url;
   $('publisher').textContent=source.source;
   $('checked').textContent=' · Checked '+checked.slice(0,10);
   slider.min=first;slider.max=last;
-  const requested=points.find(p=>String(p.year)===initialYear && p.value!==null);
-  const highest=points.find(p=>p.value===peak).year;
-  slider.value=(requested || {year:highest}).year;
+  const requested=points.find(p=>String(p.year)===initialYear && available(p.year));
+  const firstPeak=highest??lines[1].points.find(p=>p.value===peak).year;
+  slider.value=requested?.year??firstPeak;
   $('to-peak').textContent=ranked?'Best rank':'Peak year';
-  $('to-peak').onclick=()=>jump(highest);
+  $('to-peak').hidden=paired;
+  $('to-peak').onclick=()=>jump(firstPeak);
   function jump(year) {
     slider.value=year;
     select();
   }
   function adjacent(i,step) {
-    for (let j=i+step;j>=0 && j<points.length;j+=step) {
-      if (points[j].value!==null) return points[j].year;
+    for(let j=i+step;j>=0 && j<points.length;j+=step) {
+      if(available(points[j].year))return points[j].year;
     }
   }
-  function detail(p){
-    if(p.value===null)return p.note;
-    if(ranked)return p.note;
-    return number.format(p.value)+(p.rank?' · Rank '+p.rank:'');
-  }
-  const bars=points.map(p=>{
-    const bar=node('span');
-    bar.title=p.year+' · '+detail(p);
-    if(p.value===null)bar.className='gap';
-    else bar.style.height=(100*(ranked?(limit+1-p.value)/limit:p.value/Math.max(peak,1)))+'%';
-    return bar;
+  const strips=lines.map((line,n)=>{
+    const area=$(n?'second-plot':'plot');
+    const label=$(n?'label-second':'label-first');
+    const bars=line.points.map(p=>{
+      const bar=node('span');
+      bar.title=line.name+' · '+p.year+' · '+detail(p);
+      if(p.value===null)bar.className='gap';
+      else bar.style.height=(100*(ranked?(source.limit+1-p.value)/source.limit:p.value/Math.max(peak,1)))+'%';
+      return bar;
+    });
+    area.replaceChildren(...bars);
+    area.onclick=event=>{
+      const rect=area.getBoundingClientRect();
+      jump(first+Math.floor(points.length*(event.clientX-rect.left)/rect.width));
+    };
+    return i=>{
+      bars.forEach((bar,j)=>bar.classList.toggle('chosen',j===i));
+      area.style.setProperty('--cursor',100*(i+.5)/bars.length+'%');
+      label.textContent=line.name+' · '+detail(line.points[i]);
+    };
   });
-  plot.replaceChildren(...bars);
   function select(){
-    const i=Number(slider.value)-first,p=points[i];
-    const label=p.year+' · '+detail(p);
-    bars.forEach((bar,j)=>bar.classList.toggle('chosen',j===i));
+    const year=Number(slider.value), i=year-first, p=points[i];
+    let label=year+' · '+detail(p);
+    strips.forEach(render=>render(i));
+    if(paired){
+      const b=lines[1].points[i];
+      const gap=Math.abs(p.value-b.value);
+      const difference=p.value===null || b.value===null ? 'No comparison this year' :
+        gap===0?'Tied':number.format(gap)+(ranked?(gap===1?' place':' places'):'')+' apart';
+      label=year+' · '+difference;
+    }
     $('reading').textContent=label;
-    plot.style.setProperty('--cursor',100*(i+.5)/bars.length+'%');
-    for (const [id,step] of [['prev-point',-1],['next-point',1]]) {
+    for(const [id,step] of [['prev-point',-1],['next-point',1]]){
       const target=adjacent(i,step);
       $(id).disabled=target===undefined;
       $(id).onclick=target===undefined?null:()=>jump(target);
     }
-    $('to-peak').disabled=p.year===highest;
-    showPetListing(p.year);
-    const url=new URL(location.href);
-    if(url.searchParams.has('year')) {
-      url.searchParams.set('year',String(p.year));
-      history.replaceState(null,'',url);
-    }
-    // Preserve the default URL and offer a shareable year only for published entries.
+    $('to-peak').disabled=year===firstPeak;
+    showPetListing(year);
     const link=$('year-link');
-    link.hidden=p.value===null;
+    const url=new URL(location.href);
     url.hash='';
-    url.searchParams.set('year',String(p.year));
+    if(available(year))url.searchParams.set('year',String(year));
+    else url.searchParams.delete('year');
+    if(new URL(location.href).searchParams.has('year'))history.replaceState(null,'',url);
+    link.hidden=!available(year);
     link.href=url.href;
-    link.textContent='Link to '+p.year;
-    slider.setAttribute('aria-valuetext',label);
-    $('year-row').href='#annual-'+p.year;
+    link.textContent='Link to '+year;
+    shareURL=url.href;
+    $('copy').textContent=available(year)?'Copy year link':'Copy search link';
+    $('copy-status').textContent='';
+    $('manual').hidden=true;
+    slider.setAttribute('aria-valuetext',paired?label+' · '+$('label-first').textContent+' · '+$('label-second').textContent:label);
+    $('year-row').href='#annual-'+year;
   }
   slider.oninput=select;
-  plot.onclick=event=>{
-    const rect=plot.getBoundingClientRect();
-    slider.value=first+Math.floor(points.length*(event.clientX-rect.left)/rect.width);
-    select();
-  };
   select();
 }
 
-function showRankings(config, archives, area, sex, name) {
+function showRankings(config, archives, area, sex, name, other) {
   const comparison = [];
   for (const source of config.rankings || []) {
     const archive = archives[source.id];
@@ -185,15 +271,21 @@ function showRankings(config, archives, area, sex, name) {
     $('coverage').textContent = range+' · Archive checked '+archive.checked_at+'. Each position belongs to the full entry. Missing years can still have births with this name.';
     $('status').textContent = 'Historical top '+source.limit+' · '+history.filter(row=>row.matches.length).length+
       ' of '+history.length+' years listed. The source gives positions only.';
-    plot(history.slice().reverse().map(({year,matches})=>({
-      year:Number(year),value:matches[0]?.rank??null,
-      note:matches.map(m=>'#'+m.rank+' '+m.group).join(' / ')||'Outside the published list'
-    })),true,source.limit,source,archive.checked_at);
+    const lines=[{name,points:rankPoints(history)}];
+    if(other){
+      const second=rankHistory(archive.years,sex,other);
+      lines.push({name:other,points:rankPoints(second)});
+      const bestOther=bestRank(second);
+      $('second-best').textContent=other+(bestOther?' · Best position #'+bestOther.rank+' in '+bestOther.years.join(', '):' · Outside the published lists');
+      $('peak').textContent=name+' · '+$('peak').textContent;
+      $('status').textContent=range+' · Historical top '+source.limit+' by position';
+    }
+    plot(lines,true,source,archive.checked_at,sex);
     const annual=[];
     for (const {year,matches} of history) {
       for (const m of matches.length ? matches : [null]) {
         const row=node('tr');
-        if(m===matches[0] || !m)row.id='annual-'+year;
+        if(!other && (m===matches[0] || !m))row.id='annual-'+year;
         row.append(node('td',year),node('td',m ? '#'+m.rank : '—'),node('td',m ? m.group : 'Outside the list'));
         annual.push(row);
       }
@@ -244,54 +336,98 @@ async function start() {
   $('area').value = areas.has(params.get('area')) ? params.get('area') : config.default.area;
   $('sex').value = ['F','M'].includes(params.get('sex')) ? params.get('sex') : config.default.sex;
   $('name').value = params.get('name') || config.default.name;
+  $('compare').value=params.get('compare')||'';
   const cache = new Map();
+  const byName=new Map(names.map(entry=>[entry[0],entry]));
+  const identify=value=>byName.get(value.trim().normalize('NFC').toUpperCase())||exactName(names,value);
+  for(const item of config.examples||[]){
+    if (!areas.has(item.area)) continue;
+    const link=node('a',item.name+' & '+item.compare+' · '+areas.get(item.area).label);
+    link.href='?'+new URLSearchParams(item);
+    link.onclick=event=>{
+      if(event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)return;
+      event.preventDefault();
+      for(const id of ['name','compare','area','sex'])$(id).value=item[id];
+      $('lookup').requestSubmit();
+    };
+    $('quick-pairs').append(link);
+  }
+  $('unpair').onclick=()=>{
+    $('compare').value='';
+    $('lookup').requestSubmit();
+  };
+  async function fetchHistory(entry){
+    if(!entry?.[1])return {};
+    const [name,bucket]=entry;
+    if(!cache.has(bucket)) cache.set(bucket,data('data/names/'+bucket+'.json').catch(err=>{
+      cache.delete(bucket);throw err;
+    }));
+    return (await cache.get(bucket))[name];
+  }
   let recency = 0;
-  function setOptions() {
-    $('suggestions').replaceChildren(...findNames(names,$('name').value).map(([n]) => new Option(n)));
+  function setOptions(id) {
+    $(id==='name'?'suggestions':'alternatives').replaceChildren(...findNames(names,$(id).value).map(([n]) => new Option(n)));
   }
   async function search() {
     const request = ++recency;
-    let match = exactName(names,$('name').value);
+    let match = identify($('name').value);
+    const otherName=$('compare').value.trim();
+    const other=otherName?identify(otherName):null;
     const area = $('area').value, sex = $('sex').value;
-    if (!match && archives[area]) match=[$('name').value.trim().toUpperCase(),null];
+    if (!match && archives[area] && !otherName) match=[$('name').value.trim().toUpperCase(),null];
     selectedName=null;
     $('pet-match').hidden=true;
     initialYear=request===1 ? params.get('year') : '';
     const u = new URL(location.href);
+    u.hash='';
     u.search = new URLSearchParams({name:$('name').value.trim(),area,sex});
+    if(otherName)u.searchParams.set('compare',otherName);
     if(/^\d{4}$/.test(initialYear)) u.searchParams.set('year',initialYear);
     history.replaceState(null,'',u);
     if (params.has('name') || $('name').value.trim()!==config.default.name || sex!==config.default.sex) {
       $('iceland-tab').href='?'+new URLSearchParams({view:'iceland',name:$('name').value.trim(),sex});
     } else $('iceland-tab').href='?view=iceland';
     $('result').hidden = true;
-    $('annual').replaceChildren();$('rank-annual').replaceChildren();
+    $('annual').replaceChildren();$('rank-annual').replaceChildren();$('both-annual').replaceChildren();
     spell(match && known.has(match[0]) ? match[0] : null);
     if (!match) {
       $('status').textContent = 'No exact published name matches this spelling. Try a suggested name or check its accents.';
       return;
     }
+    if(otherName && !other){
+      $('status').textContent='No exact published match for the second name. Choose a suggestion or clear the comparison.';
+      return;
+    }
+    if(other && other[0]===match[0]){
+      $('status').textContent='Both spellings match the same entry. Try a different second name or clear the comparison.';
+      return;
+    }
     $('status').textContent = 'Loading name history…';
     try {
-      if (match[1] && !cache.has(match[1])) cache.set(match[1],await data('data/names/'+match[1]+'.json'));
+      const [histories,second]=await Promise.all([fetchHistory(match),fetchHistory(other)]);
       if (request !== recency) return;
-      const histories = match[1] ? cache.get(match[1])[match[0]] : {}, source = areas.get(area);
+      const source = areas.get(area);
       const rows = histories[area+'/'+sex] || [];
       const years = index.coverage[area+'/'+sex];
       const best = peak(rows);
-      $('result-title').textContent = match[0] + ' in ' + source.label+' · '+(sex==='F'?'Female':'Male');
+      $('result-title').textContent = match[0] + (other?' & '+other[0]:'') + ' in ' + source.label+' · '+(sex==='F'?'Female':'Male');
       const ranked = Boolean(archives[area]);
       selectedName=known.has(match[0]) ? match[0] : null;
       showPetListing();
-      $('count-table').hidden = ranked;
-      $('rank-table').hidden = $('browse').hidden = !ranked;
+      $('count-table').hidden = ranked || !!other;
+      $('rank-table').hidden = !ranked || !!other;
+      $('browse').hidden = !ranked;
+      $('both-table').hidden=$('second-best').hidden=!other;
+      $('region-subject').textContent=match[0]+' · '+(sex==='F'?'Female':'Male')+'. Each region has its own coverage. Canadian counts include the provinces.';
+      $('result').classList.toggle('dual',!!other);
       $('selected-source').href = '#source-'+area;
-      showRankings(config,archives,area,sex,match[0]);
+      showRankings(config,archives,area,sex,match[0],other?.[0]);
       const comp = [];
       for (const s of config.sources) {
         const tr = node('tr'), high = peak(histories[s.id+'/'+sex]);
         const td = node('td'), a = node('a',s.label);
-        const other = new URL(location.href);other.searchParams.set('area',s.id);a.href=other;
+        const link = new URL(location.href);link.searchParams.set('area',s.id);
+        link.searchParams.delete('compare');link.searchParams.delete('year');link.hash='';a.href=link;
         td.append(a);tr.append(td,node('td',high ? high.years.join(', ') : '—'),node('td',high ? number.format(high.count) : '—'));comp.push(tr);
       }
       $('comparison').replaceChildren(...comp);
@@ -299,11 +435,19 @@ async function start() {
         $('result').hidden=false;
         return;
       }
-      $('peak').textContent = best ? 'Highest published count: ' + number.format(best.count) + ' in ' + best.years.join(', ') + '.' :
+      $('peak').textContent = best ? 'Highest published count · ' + number.format(best.count) + ' in ' + best.years.join(', ') + '.' :
         'This source has no comparable count for this name and sex at birth.';
       $('interpret').textContent = source.note;
       $('coverage').textContent = years.join('–') + '. A dash means no published count. It does not mean zero. Rank 1 is the largest published count in the same sex and year. Ties share a rank.';
-      plot(annualPoints(rows,years),false,null,source,index.checked_at);
+      const series=[{name:match[0],points:annualPoints(rows,years)}];
+      if(other) {
+        const otherRows=second[area+'/'+sex]||[];
+        const bestOther=peak(otherRows);
+        series.push({name:other[0],points:annualPoints(otherRows,years)});
+        $('peak').textContent=match[0]+' · '+$('peak').textContent;
+        $('second-best').textContent=other[0]+(bestOther?' · Highest published count · '+number.format(bestOther.count)+' in '+bestOther.years.join(', '):' · No comparable published count.');
+      }
+      plot(series,false,source,index.checked_at,sex);
       const byYear = new Map(rows.map(row=>[row[0],row]));
       const annual = [];
       for (let y=years[1]; y>=years[0]; y--) {
@@ -315,18 +459,19 @@ async function start() {
           bar.style.width = (100 * r[1]/best.count) + '%';barCell.append(bar);
         } else if (r?.[3] === '<5') displayed = 'Fewer than 5';
         else if (r?.[3]) displayed = 'Conflicting source counts: ' + r[3].join(' and ');
-        tr.id='annual-'+y;
+        if(!other)tr.id='annual-'+y;
         tr.append(node('td',y),node('td',displayed),node('td',r?.[2] || '—'),barCell);
         annual.push(tr);
       }
       $('annual').replaceChildren(...annual);
       $('status').textContent = years.join('–')+' · '+rows.length+(rows.length===1?' year':' years')+' with published records.';
+      if(other)$('status').textContent=years.join('–')+' · Published counts by year';
       $('result').hidden = false;
     } catch {
       if (request === recency) $('status').textContent = 'The saved name file could not be loaded. Submit the search to retry.';
     }
   }
-  $('name').addEventListener('input',setOptions);
+  for(const id of ['name','compare']) $(id).addEventListener('input',()=>setOptions(id));
   $('lookup').addEventListener('submit',async event=>{
     event.preventDefault();
     await search();
@@ -336,14 +481,14 @@ async function start() {
     target.scrollIntoView({block:'start'});
   });
   for (const id of ['sex','area']) $(id).addEventListener('change',search);
-  setOptions();await search();
+  await search();
 }
 if (comparing) {
   $('home-view').hidden=true;
   $('iceland-view').hidden=false;
   $('iceland-tab').setAttribute('aria-current','page');
   $('home-tab').removeAttribute('aria-current');
-  document.querySelector('h1').textContent='Baby names in Canada and Iceland';
+  $('eyebrow').textContent='Baby names in Canada and Iceland';
   document.querySelector('.intro').textContent='Which names were popular in both countries for babies born in 2021?';
   Promise.all([import('./iceland.mjs'),data('config.json'),data('data/index.json'),
                data('data/birth-cohort.json'),data('data/iceland.json')])

@@ -1,48 +1,16 @@
-<svg class="name-art" viewBox="0 0 600 182" aria-hidden="true" focusable="false">
-  <defs>
-    <path id="twinkle" d="M0-12Q1-1 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12"/>
-    <path id="ripple" d="M-24 0Q-12-4 0 0T24 0" stroke-linecap="round" fill="none" stroke-width="3"/>
-  </defs>
-  <ellipse cx="300" cy="164" rx="271" ry="10" fill="#e0e4eb"/>
-  <circle cx="437" cy="83" r="73" fill="#ffd06f"/>
-  <path fill="#f9a167" d="M364 84Q404 74 443 84T510 83A73 73 0 0 1 364 84"/>
-  <path fill="#c3e5f2" d="M32 101Q85 87 133 100T260 98T419 102T569 88Q533 157 302 165Q88 151 32 101"/>
-  <path fill="#70bfd5" d="M20 109Q86 126 142 106T290 100Q391 136 473 116T580 101Q534 166 288 165Q55 157 20 109"/>
-  <path fill="#ffe5c4" d="M51 77q-8-13 12-16 4-19 25-16 21-32 48 0 23-3 26 15 20-1 19 11zm420-15q-2-11 14-12 5-18 26-10 18-22 33 2 22 3 18 14z"/>
-  <g fill="none" stroke="#283563" stroke-width="2.7" stroke-linecap="round">
-    <path d="M235 39q13-1 18 8 6-14 19-15m3-11q9 0 12 6 4-9 13-11m24 21q11-1 15 6 6-9 15-8"/>
-  </g>
-  <use href="#twinkle" x="35" y="48" fill="#e76451"/>
-  <use href="#twinkle" x="571" y="80" fill="#ffa747"/>
-  <use href="#twinkle" x="174" y="22" fill="#16887f"/>
-  <g id="tiles"></g>
-  <path fill="#1865a8" d="M4 122Q43 145 116 124T235 114Q294 138 360 121T486 114T594 120Q564 161 437 170Q298 182 132 168Q37 158 4 122"/>
-  <path fill="#243f87" d="M45 146Q88 154 179 137T324 143Q384 159 475 140Q506 132 567 144Q523 176 286 176Q118 176 45 146"/>
-  <path d="M8 121Q43 145 116 124T235 114Q294 138 360 121T486 114T592 120" fill="none" stroke="#fff7e9" stroke-width="5" stroke-linecap="round"/>
-  <g stroke="#93d4ec">
-    <use href="#ripple" x="164" y="151"/><use href="#ripple" x="287" y="140"/>
-    <use href="#ripple" x="423" y="159"/><use href="#ripple" x="514" y="129"/>
-  </g>
-  <use href="#twinkle" x="228" y="157" fill="#ffd16d"/>
-  <use href="#twinkle" x="466" y="132" fill="#fff"/>
-  <g fill="#2279af">
-    <path d="M70 111Q23 106 34 89Q45 74 70 111M549 111Q582 79 590 95Q599 109 549 111"/>
-    <circle cx="21" cy="86" r="4"/><circle cx="587" cy="76" r="5"/>
-  </g>
-</svg>
 <nav class="views" aria-label="Name views">
   <a href="./" id="home-tab" aria-current="page">Canadian histories</a>
   <a href="?view=iceland" id="iceland-tab">Canada &amp; Iceland · 2021</a>
 </nav>
 <div id="iceland-view" hidden>
-  <form id="ice-search">
+  <section class="search-pad"><form id="ice-search">
     <label>First name<input id="ice-name" type="search" list="ice-options" autocomplete="off" placeholder="Try Oliver or Óliver"></label>
     <datalist id="ice-options"></datalist>
     <label>Sex at birth<select id="ice-sex"><option value="M">Male</option><option value="F">Female</option></select></label>
     <button>Compare</button>
   </form>
-  <div class="examples"><span>Try</span><span id="ice-examples"></span><button type="button" class="secondary" id="random-name">Surprise me</button></div>
-  <p role="status" id="ice-status">Loading the published lists…</p>
+  <div class="examples"><span>Try</span><span id="ice-examples"></span><button type="button" class="secondary" id="random-name">Surprise me</button></div></section>
+  <div class="ice-intro"><p role="status" id="ice-status">Loading the published lists…</p><div class="art-slot" id="ice-art"></div></div>
   <div id="ice-detail" hidden>
     <div class="pair">
       <article><h2>Canada <span>2021</span></h2><p class="entry" id="ca-name"></p><div id="ca-detail"></div>
@@ -81,18 +49,67 @@
   <p class="meta">Search runs in your browser using files from CoolCode. The name and sex are included in the link you share.</p>
 </div>
 <div id="home-view">
+<section class="search-pad" aria-label="Find a name or compare two">
 <form id="lookup">
-<label>First name<input id="name" name="name" type="search" list="suggestions" required autocomplete="off"></label><datalist id="suggestions"></datalist>
+<label>First name<input id="name" name="name" type="search" list="suggestions" placeholder="Try Jeffrey" required autocomplete="off" maxlength="100"></label>
+<datalist id="suggestions"></datalist>
+<label>Compare with<input id="compare" name="compare" type="search" list="alternatives" placeholder="Optional" autocomplete="off" maxlength="100"></label>
+<datalist id="alternatives"></datalist>
 <label>Region<select id="area" name="area"><option value="nova-scotia">Nova Scotia</option><option value="ontario">Ontario</option><option value="canada">Canada</option></select></label>
 <label>Sex at birth<select id="sex" name="sex"><option value="M">Male</option><option value="F">Female</option></select></label>
-<button>Find name history</button></form>
-<details class="about-search"><summary>Data coverage and search privacy</summary>
-<p class="meta">Count series checked {{checked}} · {{count}} published name and year observations. Browse historical rankings in <a href="?name=Liam&amp;area=manitoba&amp;sex=M">Manitoba</a> or <a href="?name=Jackson&amp;area=newfoundland-and-labrador&amp;sex=M">Newfoundland and Labrador</a>.</p>
-<p class="meta">Your browser searches files from CoolCode. The page address includes your search. Opening or sharing a link includes the name, region, sex and any selected year in that address.</p>
-</details>
+<button class="search-submit"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>Find name history</button></form>
+<div class="quick-pairs" id="quick-pairs"><b>Try a pair</b></div>
+</section>
 <p id="rank-notice" role="status"></p>
 <p id="status" role="status">Loading the published counts…</p>
-<section id="result" hidden><h2 id="result-title"></h2><p id="peak" class="peak"></p><section id="wave" hidden>
+<section id="result" hidden>
+<div class="portrait">
+<div><h2 id="result-title" tabindex="-1"></h2><p id="peak" class="peak"></p>
+<div id="second-best" hidden></div></div>
+<div class="art-slot"><svg class="name-art" viewBox="0 0 600 182" aria-hidden="true" focusable="false">
+  <defs>
+    <path id="twinkle" d="M0-12Q1-1 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12"/>
+    <path id="ripple" d="M-24 0Q-12-4 0 0T24 0" stroke-linecap="round" fill="none" stroke-width="3"/>
+  </defs>
+  <ellipse cx="300" cy="164" rx="271" ry="10" fill="#e0e4eb"/>
+  <circle cx="437" cy="83" r="73" fill="#ffd06f"/>
+  <path fill="#f9a167" d="M364 84Q404 74 443 84T510 83A73 73 0 0 1 364 84"/>
+  <path fill="#c3e5f2" d="M32 101Q85 87 133 100T260 98T419 102T569 88Q533 157 302 165Q88 151 32 101"/>
+  <path fill="#70bfd5" d="M20 109Q86 126 142 106T290 100Q391 136 473 116T580 101Q534 166 288 165Q55 157 20 109"/>
+  <path fill="#ffe5c4" d="M51 77q-8-13 12-16 4-19 25-16 21-32 48 0 23-3 26 15 20-1 19 11zm420-15q-2-11 14-12 5-18 26-10 18-22 33 2 22 3 18 14z"/>
+  <g fill="none" stroke="#283563" stroke-width="2.7" stroke-linecap="round">
+    <path d="M235 39q13-1 18 8 6-14 19-15m3-11q9 0 12 6 4-9 13-11m24 21q11-1 15 6 6-9 15-8"/>
+  </g>
+  <use href="#twinkle" x="35" y="48" fill="#e76451"/>
+  <use href="#twinkle" x="571" y="80" fill="#ffa747"/>
+  <use href="#twinkle" x="174" y="22" fill="#16887f"/>
+  <g id="tiles"></g>
+  <path fill="#1865a8" d="M4 122Q43 145 116 124T235 114Q294 138 360 121T486 114T594 120Q564 161 437 170Q298 182 132 168Q37 158 4 122"/>
+  <path fill="#243f87" d="M45 146Q88 154 179 137T324 143Q384 159 475 140Q506 132 567 144Q523 176 286 176Q118 176 45 146"/>
+  <path d="M8 121Q43 145 116 124T235 114Q294 138 360 121T486 114T592 120" fill="none" stroke="#fff7e9" stroke-width="5" stroke-linecap="round"/>
+  <g stroke="#93d4ec">
+    <use href="#ripple" x="164" y="151"/><use href="#ripple" x="287" y="140"/>
+    <use href="#ripple" x="423" y="159"/><use href="#ripple" x="514" y="129"/>
+  </g>
+  <use href="#twinkle" x="228" y="157" fill="#ffd16d"/>
+  <use href="#twinkle" x="466" y="132" fill="#fff"/>
+  <g fill="#2279af">
+    <path d="M70 111Q23 106 34 89Q45 74 70 111M549 111Q582 79 590 95Q599 109 549 111"/>
+    <circle cx="21" cy="86" r="4"/><circle cx="587" cy="76" r="5"/>
+  </g>
+</svg>
+</div>
+</div>
+<div id="pair-story" hidden>
+  <p id="paired-total"></p>
+  <div id="paired-tally"></div>
+  <div class="pair-actions">
+    <button type="button" id="widest">Largest gap</button>
+    <button type="button" id="nearest">Closest year</button>
+    <button type="button" id="unpair">Show first name only</button>
+  </div>
+</div>
+<section id="wave" hidden>
 <div class="metric-line">
   <h3 id="metric"></h3>
   <div class="navigate" role="group" aria-label="Jump between published entries">
@@ -102,18 +119,36 @@
   </div>
 </div>
 <div class="readout"><strong id="reading" aria-live="polite"></strong><a id="year-row">See the table row</a></div>
-<div id="plot" aria-hidden="true"></div>
+<div class="strip-title" id="label-first" hidden></div>
+<div class="bars" id="plot" aria-hidden="true"></div>
+<div class="strip-title" id="label-second" hidden></div>
+<div class="bars" id="second-plot" aria-hidden="true" hidden></div>
 <div class="years"><span id="first-year"></span><span id="last-year"></span></div>
 <div class="slider-label"><label for="year-slider">Explore a year</label><a id="year-link" hidden></a></div><input id="year-slider" type="range" step="1">
 <p id="scale"></p>
-<small><a id="publisher"></a><span id="checked"></span></small>
-</section><p id="pet-match" hidden></p><p id="interpret"></p>
+<small><a id="publisher"></a><span id="checked" data-coolcode-data-date></span></small>
+</section>
+<div class="exports">
+  <button type="button" id="copy">Copy link</button>
+  <a id="csv" download="name-waves.csv">Download CSV ↓</a>
+  <a href="#tables">Annual table ↓</a>
+  <a href="#regions">Other regions ↓</a>
+  <span id="copy-status" role="status"></span>
+  <input type="text" id="manual" aria-label="Copy this link" readonly hidden>
+</div>
+<p id="pet-match" hidden></p><p id="interpret"></p>
 <p><a id="selected-source" href="#sources">Source and coverage</a></p>
 <div id="browse" hidden><details><summary>Browse this province’s list by year</summary><label>List year<select id="list-year"></select></label><p>Choose a spelling to see its history. Names on one line share the same published entry.</p><ol id="year-list"></ol></details></div>
-<h3>Highest published counts</h3><div class="scroll"><table><thead><tr><th scope="col">Region</th><th scope="col">Peak year(s)</th><th scope="col">Peak count</th></tr></thead><tbody id="comparison"></tbody></table></div>
+<section class="tables" id="regions"><h3>Highest published counts</h3><p class="meta" id="region-subject"></p><div class="scroll"><table><thead><tr><th scope="col">Region</th><th scope="col">Peak year(s)</th><th scope="col">Peak count</th></tr></thead><tbody id="comparison"></tbody></table></div>
 <h3>Historical rankings</h3><p class="meta">These lists give positions only. A spelling can share its position with other spellings. Choose a province to see the original entries.</p>
 <div class="scroll"><table><thead><tr><th>Region and years</th><th>Best position</th><th>Year(s)</th></tr></thead><tbody id="rank-comparison"></tbody></table></div>
-<h3>Annual series</h3><p id="coverage" class="meta"></p><div id="rank-table" class="scroll" hidden><table><thead><tr><th>Year</th><th>Position</th><th>Published spelling or group</th></tr></thead><tbody id="rank-annual"></tbody></table></div>
+</section><section class="tables" id="tables"><h3>Annual series</h3>
+<div class="scroll" id="both-table" hidden><table><thead><tr><th>Year</th><th id="first-col"></th><th id="second-col"></th></tr></thead><tbody id="both-annual"></tbody></table></div><p id="coverage" class="meta"></p><div id="rank-table" class="scroll" hidden><table><thead><tr><th>Year</th><th>Position</th><th>Published spelling or group</th></tr></thead><tbody id="rank-annual"></tbody></table></div>
 <div id="count-table" class="scroll"><table><thead><tr><th>Year</th><th>Published count</th><th>Rank</th><th aria-label="Count relative to the largest observed count"></th></tr></thead><tbody id="annual"></tbody></table></div></section>
+</section>
+<details class="about-search"><summary>Data coverage and search privacy</summary>
+<p class="meta">Count series checked {{checked}} · {{count}} published name and year observations. Browse historical rankings in <a href="?name=Liam&amp;area=manitoba&amp;sex=M">Manitoba</a> or <a href="?name=Jackson&amp;area=newfoundland-and-labrador&amp;sex=M">Newfoundland and Labrador</a>.</p>
+<p class="meta">Your browser searches files from CoolCode. The page address includes your search. Opening or sharing a link includes the names, region, sex and any selected year in that address.</p>
+</details>
 <h2>Saved name histories</h2>{{saved}}
 </div>

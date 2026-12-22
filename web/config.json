@@ -1,5 +1,10 @@
 {
-  "heading": "Canadian baby names by year",
+  "heading": "Name Waves",
+  "examples": [
+    {"name":"Liam", "compare":"Noah", "area":"canada", "sex":"M"},
+    {"name":"Sofia", "compare":"Sophia", "area":"ontario", "sex":"F"},
+    {"name":"Emma", "compare":"Olivia", "area":"manitoba", "sex":"F"}
+  ],
   "default": {
     "name": "Jeffrey",
     "sex": "M",

@@ -63,3 +63,34 @@ test('offer actual pet rankings for the same spelling, with the displayed fallba
   for(const v of ['LUN','LÚNA','LUNA & MIA']) assert.equal(petListing(groups,v,2020),null);
   assert.equal(petListing({'2020-dog':{rows:[['MAX',1,1],['MAX',1,2]]}},'MAX',2020),null);
 });
+
+import {matchedYears,rankPoints,seriesCSV} from '../web/model.mjs';
+test('paired observations skip missing counts and retain tied distances in order',()=>{
+  const left=annualPoints([[1995,18,1],[1996,50,2],[1997,3,4],[1998,20,1],[1999,11,2]],[1995,1999]);
+  const right=annualPoints([[1995,8,2],[1996,null,null,'<5'],[1997,13,1],[1998,20,1],[1999,11,2]],[1995,1999]);
+  assert.deepEqual(matchedYears(left,right),{
+    first:1,second:1,tied:2,count:4,widest:[1995,1997],nearest:[1998,1999]
+  });
+  assert.deepEqual(matchedYears(left,annualPoints([],[1995,1999])),{
+    first:0,second:0,tied:0,count:0,widest:[],nearest:[]
+  });
+  assert.throws(()=>matchedYears(left,right.slice(1)),/line up/);
+});
+
+test('smaller rank leads and two spellings can share one group',()=>{
+  const rows={'2007':{F:['Jill / Jan','Pam']},'2008':{F:['Jan','Jill']},'2009':{F:['Jan']}};
+  const [jill,jan]=['JILL','JAN'].map(name=>rankPoints(rankHistory(rows,'F',name)));
+  assert.deepEqual(matchedYears(jill,jan,true),{
+    first:0,second:1,tied:1,count:2,widest:[2008],nearest:[2007]
+  });
+  const csv=seriesCSV([{name:'Jill',points:jill}],{label:'Manitoba',url:'https://example.org/'},'F',true);
+  assert.match(csv,/"2007","","","1","#1 Jill \/ Jan"/);
+  assert.match(csv,/"2009","","","","Outside the published list"/);
+});
+
+test('CSV distinguishes a withheld count from a zero and protects spreadsheet cells',()=>{
+  const points=annualPoints([[2000,null,null,'<5'],[2001,0,12]],[2000,2001]);
+  const csv=seriesCSV([{name:'=A1',points}],{label:'Area',url:'https://example.org/'},'M',false);
+  assert.match(csv,/"'=A1","Area","M","2000","","","","Fewer than 5"/);
+  assert.match(csv,/"2001","0","12","",""/);
+});
