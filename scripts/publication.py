@@ -7,6 +7,7 @@ import re
 import shutil
 from rankings import ranking_pages
 from iceland import canadian_index
+from century import century_index
 from capture import write_json
 from xml.etree import ElementTree as ET
 from search_metadata import add_search_metadata
@@ -52,15 +53,17 @@ def publish(make_pages):
     if edition['year'] != config['iceland']['year']:
         raise ValueError('Check Iceland birth year')
     write_json(dist / 'data/birth-cohort.json', canadian_index(web / 'data', edition['year']))
+    century = century_index(web / 'data', index['coverage'])
+    write_json(dist / 'data/century.json', century)
     # Keep imports and lookup data on the same release when a visitor returns.
     digest = hashlib.sha256()
-    for filename in ('app.mjs','model.mjs','iceland.mjs','data/birth-cohort.json','data/iceland.json','style.css','config.json','rankings.json','data/index.json'):
+    for filename in ('app.mjs','century.mjs','data/century.json','model.mjs','iceland.mjs','data/birth-cohort.json','data/iceland.json','style.css','config.json','rankings.json','data/index.json'):
         digest.update((dist/filename).read_bytes())
     version = digest.hexdigest()[:16]
-    for script in ['app.mjs', 'iceland.mjs']:
+    for script in ['app.mjs', 'iceland.mjs', 'century.mjs']:
         app = dist / script
         text = app.read_text()
-        for module in ('model.mjs', 'iceland.mjs'):
+        for module in ('model.mjs', 'iceland.mjs', 'century.mjs'):
             text = text.replace(f"'./{module}'", f"'./{module}?v={version}'")
         app.write_text(text)
     paths = set()
@@ -114,6 +117,16 @@ def publish(make_pages):
     render('results/', config['directoryTitle'], 'Selected results drawn from the published source records.', directory)
     form = (web / 'index.html').read_text()
     body = form.replace('{{saved}}', directory).replace('{{checked}}', esc(index['checked_at'][:10])).replace('{{count}}', f'{index["count"]:,}')
+    checked = index.get('checked_by_source', {}).get('ontario', index['checked_at'])
+    default = config['century']['default']
+    teaser = 'How often does an Ontario name get the same count 100 years apart?'
+    for name, sex, year, count in century['matches']:
+        if (name, sex, year) == (default['name'].upper(), default['sex'], default['year']):
+            group = 'female' if sex == 'F' else 'male'
+            teaser = (f"In Ontario’s {group} series, {default['name']} had {count:,} registrations in {year} "
+                      f"and {count:,} in {year + 100}. What about the year before?")
+            break
+    body = body.replace('{{century_teaser}}', esc(teaser)).replace('{{ontario_checked}}', esc(checked[:10]))
     render('', config['heading'], tool['description'], body, application=True)
     (dist / 'layout.html').unlink()
     xml = ET.Element('urlset', xmlns='http://www.sitemaps.org/schemas/sitemap/0.9')

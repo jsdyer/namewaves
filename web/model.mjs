@@ -151,3 +151,22 @@ export function seriesCSV(lines,source,sex,ranked) {
   }
   return records.map(record=>record.map(escape).join(',')).join('\r\n')+'\r\n';
 }
+
+// A century comparison can include a gap at either end of the pair.
+// Map incoming links with either calendar year to the earlier year.
+export function centuryPairs(rows, coverage, requested) {
+  const points = annualPoints(rows, coverage);
+  const pairs = points.slice(0, Math.max(0, points.length - 100)).map((a,i) => {
+    const b = points[i+100];
+    return {a,b,gap:a.value === null || b.value === null ? null : b.value-a.value};
+  });
+  const selected = pairs.find(p=>p.a.year===requested) || pairs.find(p=>p.b.year===requested)
+    || pairs.find(p=>p.gap===0) || pairs.findLast(p=>p.gap!==null)
+    || pairs.findLast(p=>p.a.value!==null || p.b.value!==null) || pairs.at(-1);
+  return {pairs,selected};
+}
+
+export function centuryStreaks(matches) {
+  const keys = new Set(matches.map(([name,sex,year])=>[sex,year,name].join('/')));
+  return matches.filter(([name,sex,year])=>keys.has([sex,year+1,name].join('/')));
+}

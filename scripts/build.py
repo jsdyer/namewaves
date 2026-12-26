@@ -18,6 +18,8 @@ def pages(config, index):
         name = normalized(preset['name'])
         area, sex = preset['area'], preset['sex']
         source = providers[area]
+        checked = index.get('checked_by_source', {}).get(area, index['checked_at'])
+        source_url = source['also'] if area == 'ontario' and sex == 'F' else source['url']
         histories = load(ROOT / 'web/data/names' / (bucket(name) + '.json'))[name]
         rows = histories[area + '/' + sex]
         years, maximum = peak(rows)
@@ -36,8 +38,8 @@ def pages(config, index):
             table.append(f'<tr><td>{row[0]}</td><td>{esc(count)}</td><td>{row[2] or "—"}</td></tr>')
         table.append('</tbody></table></div>')
         yield preset, summary, ('<p>' + link(link_query,'Compare this name across regions') + '</p><p>' +
-                esc(source['note']) + '</p><p class="meta">Source checked ' + esc(index['checked_at'][:10]) +
-                ' · ' + link(source['url'],source['source']) + '</p>' + ''.join(table))
+                esc(source['note']) + '</p><p class="meta">Source checked ' + esc(checked[:10]) +
+                ' · ' + link(source_url,source['source']) + '</p>' + ''.join(table))
 
 def build():
     publish(pages)

@@ -250,3 +250,59 @@ footer nav{line-height:2}
   .views a{font-size:.74rem}
   .pair-actions button{font-size:.8rem}
 }
+
+/* Paired tear-off calendars, with the same year step for both series. */
+.century-teaser{display:block;padding:.8rem 1rem;background:#ffe4a0;border-radius:13px;color:#163654;
+  margin:0 0 .8rem;font-size:1rem;text-align:center}
+#century-view{max-width:59rem;margin-inline:auto}
+#century-card{padding:clamp(.8rem,2.35vw,1.7rem);border-radius:20px;background:#163554;
+  color:white;box-shadow:0 .35rem 0 #b5d1d8}
+.century-top,.century-links{display:flex;align-items:center;justify-content:space-between;gap:.4rem 1rem;flex-wrap:wrap}
+#century-title,#century-find h2{margin:0;font-size:clamp(1.43rem,3vw,2.15rem)}
+#century-sex{font-size:.96rem;color:#ace8dc}
+.calendars{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:.9rem;align-items:center;
+  padding:1.65rem 0 .85rem}
+.calendars>div:not(.century-bridge){background:#fff7e6;color:var(--ink);border-radius:13px;
+  display:grid;justify-items:center;box-shadow:0 4px #edca94,0 6px #fff2cc;position:relative;padding-bottom:.6rem}
+.calendars strong{font:700 clamp(1.32rem,2.85vw,2rem)/1.35 var(--mono);letter-spacing:.01em;
+  width:100%;border-radius:13px 13px 0 0;text-align:center;padding:.52rem 0 .12rem;background:#ff9c82;color:#421d22}
+#century-after strong{background:#6ae0bf;color:#123d36}
+.calendars strong::before,.calendars strong::after{position:absolute;top:-.58rem;left:14%;height:1.1rem;width:.55rem;
+  background:#fff9d8;border:2px solid var(--ink);box-shadow:inset 0 -4px #cfb494;border-radius:9px;content:''}
+.calendars strong::after{left:auto;right:14%}
+.calendars>div>span:nth-child(2){font:800 clamp(2.1rem,6.5vw,4.4rem)/1.06 var(--display);margin-top:.3rem}
+.calendars>div>span:nth-child(4){font-weight:700;border-top:1px dashed #b2a487;padding:.3rem 0 .15rem;margin-top:.3rem;width:86%;text-align:center}
+.calendars a,.calendars span{font-size:.93rem;text-align:center}
+.century-bridge{display:grid;text-align:center;color:#ffd988}
+.century-bridge span{font:700 1.32rem/1.25 var(--mono)}
+#century-result{font-weight:700;font-size:1.1rem;text-align:center;color:#ffe5a6}
+#century-controls,#century-form,.century-choice{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.8rem}
+#century-slider{accent-color:#ffc24a;padding:0;cursor:pointer}
+#century-notes{margin:.65rem 0 0;padding:.55rem 0;border-top:1px solid #588195;font-size:.95rem}
+#century-card :is(.century-links a,details a,small a,summary){color:#b0f7ed}
+#century-card small{color:#e2ede9}
+#century-card :focus-visible{outline-color:#ffbf42}
+#century-card .calendars :focus-visible{outline-color:#2173be}
+.century-links{margin-top:.9rem}
+.century-choice,#century-form{align-items:end;grid-template-columns:minmax(0,1fr) minmax(8rem,.45fr) auto;margin-top:1rem}
+.century-choice{grid-template-columns:minmax(0,1fr) auto}
+#century-find{margin-top:1rem}
+#century-find #century-examples button{min-height:42px}
+#century-share{font-size:.9rem}
+@media(max-width:710px){
+  main:has(.views) .lead-in::after{height:min(29vw,10rem);background-size:105% auto}
+  main:has(#century-view:not([hidden])) .lead-in::after{display:none}
+  main:has(#century-view:not([hidden])) .lead-in{padding-bottom:1rem}
+  #century-card{border-radius:15px}
+  .calendars{gap:.5rem;grid-template-columns:repeat(2,minmax(0,1fr));padding:1.35rem 0 .7rem}
+  .calendars>div:not(.century-bridge){font-size:.85rem}
+  .calendars :is(a,span){font-size:.83rem}
+  .century-bridge{display:none}
+  #century-result{font-size:1rem}
+  #century-controls{gap:.45rem;grid-template-columns:auto minmax(3rem,1fr) auto}
+  #century-controls button{padding:.4rem .5rem;font-size:.83rem}
+  .century-choice,#century-form{grid-template-columns:minmax(0,1fr) 6.6rem;gap:.55rem}
+  #century-form button,.century-choice label,.century-choice button{grid-column:1/-1}
+  #century-card small,.century-links a,#century-share,#century-notes{font-size:.82rem}
+  .century-teaser{font-size:.9rem}
+}

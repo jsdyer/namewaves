@@ -1,5 +1,14 @@
 {
   "heading": "Name Waves",
+  "century": {
+    "default": {"name":"Rosie", "sex":"F", "year":1924},
+    "examples": [
+      {"name":"Rosie", "sex":"F", "year":1924},
+      {"name":"Martin", "sex":"M", "year":1919},
+      {"name":"Cora", "sex":"F", "year":1925},
+      {"name":"Olive", "sex":"F", "year":1924}
+    ]
+  },
   "examples": [
     {"name":"Liam", "compare":"Noah", "area":"canada", "sex":"M"},
     {"name":"Sofia", "compare":"Sophia", "area":"ontario", "sex":"F"},
@@ -41,6 +50,7 @@
       "id": "ontario",
       "label": "Ontario",
       "source": "Government of Ontario, top baby names",
+      "alsoLabel": "Female series",
       "url": "https://data.ontario.ca/dataset/ontario-top-baby-names-male",
       "also": "https://data.ontario.ca/dataset/ontario-top-baby-names-female",
       "license": "Open Government Licence – Ontario",

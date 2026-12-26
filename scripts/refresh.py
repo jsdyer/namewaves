@@ -67,6 +67,18 @@ def nova_scotia(path, last_year):
     return entries
 
 
+def ontario(files, coverage):
+    rows = list(provincial(files, 'ontario', 'Name/Nom', 'Year/Année', 'Frequency/Fréquence'))
+    for sex in ('F', 'M'):
+        years = {row[0] for _, _, group, row in rows if group == sex}
+        first, last = coverage.get('ontario/' + sex, (1913 if sex == 'F' else 1917, 2025))
+        if not years or max(years) < last or min(years) > first or len(years) != max(years) - min(years) + 1:
+            raise ValueError(f'Check Ontario {sex} coverage before replacing the archive')
+    if any(row[1] is not None and row[1] < 5 for _, _, _, row in rows):
+        raise ValueError('Check Ontario publication threshold')
+    return rows
+
+
 def national(path):
     with ZipFile(path) as z, z.open('17100147.csv') as raw, io.TextIOWrapper(raw, encoding='utf-8-sig', newline='') as file:
         reader = csv.reader(file)
@@ -165,8 +177,7 @@ def refresh():
         last_year = max(coverage.get('nova-scotia/' + sex, [1920, 2025])[1] for sex in ('F', 'M'))
         readers = [national(sources['national.zip']),
                    nova_scotia(sources['ns.csv'], last_year),
-                   provincial([(sources['on-m.csv'], 'M'), (sources['on-f.csv'], 'F')],
-                              'ontario', 'Name/Nom', 'Year/Année', 'Frequency/Fréquence')]
+                   ontario([(sources['on-m.csv'], 'M'), (sources['on-f.csv'], 'F')], coverage)]
         readers.extend([wide_province([(sources['bc-f.csv'], 'F'), (sources['bc-m.csv'], 'M')], 'british-columbia'),
                         alberta([sources['ab-1.xlsx'], sources['ab-0.xlsx']]),
                         wide_province([(sources['qc-f.csv'], 'F'), (sources['qc-m.csv'], 'M')], 'quebec')])

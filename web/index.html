@@ -1,6 +1,7 @@
 <nav class="views" aria-label="Name views">
   <a href="./" id="home-tab" aria-current="page">Canadian histories</a>
   <a href="?view=iceland" id="iceland-tab">Canada &amp; Iceland · 2021</a>
+  <a href="?view=century" id="century-tab">100 years apart</a>
 </nav>
 <div id="iceland-view" hidden>
   <section class="search-pad"><form id="ice-search">
@@ -48,7 +49,57 @@
   <p class="meta" id="ice-checked"></p>
   <p class="meta">Search runs in your browser using files from CoolCode. The name and sex are included in the link you share.</p>
 </div>
+<div id="century-view" hidden>
+  <p id="century-status" tabindex="-1" role="status">Opening the two calendars…</p>
+  <section id="century-card" hidden aria-labelledby="century-title">
+    <div class="century-top">
+      <h2 id="century-title" tabindex="-1"></h2>
+      <span id="century-sex"></span>
+    </div>
+    <div class="calendars">
+      <div id="century-before"></div>
+      <div class="century-bridge" aria-hidden="true"><span>+100</span>years</div>
+      <div id="century-after"></div>
+    </div>
+    <p id="century-result" role="status"></p>
+    <div id="century-controls">
+      <button type="button" id="century-prev">← Earlier</button>
+      <input id="century-slider" type="range" aria-label="Earlier year of the pair" step="1">
+      <button type="button" id="century-next">Later →</button>
+    </div>
+    <div class="century-links">
+      <a id="century-history">See the years in between</a>
+      <a id="century-share">Link to this pair</a>
+    </div>
+    <details id="century-notes">
+      <summary>Check both counts and ranks</summary>
+      <p id="century-evidence"></p>
+      <p id="century-recipe"></p>
+      <p>Ontario omits counts under five. Some early years have very few published names. A higher rank means fewer names had larger counts. It cannot tell you what fraction of all babies had the name.</p>
+      <a id="century-csv">Download Ontario CSV</a> · <a id="century-source">Ontario data catalogue</a>
+    </details>
+    <small>Ontario · <span data-coolcode-data-date>Checked {{ontario_checked}} UTC</span> · <a href="#source-ontario">Source and licence</a></small>
+  </section>
+  <section id="century-find" class="search-pad" hidden>
+    <h2>Find another pair</h2>
+    <div class="century-choice">
+      <label><span id="match-number">Exact matches</span><select id="century-matches"></select></label>
+      <button type="button" id="century-random">Surprise me</button>
+    </div>
+    <p id="century-scope"></p>
+    <p id="century-streak"></p>
+    <form id="century-form">
+      <label>First name<input type="search" id="century-name" list="century-options" required autocomplete="off" maxlength="100"></label>
+      <datalist id="century-options"></datalist>
+      <label>Ontario series<select id="century-group"><option value="F">Female</option><option value="M">Male</option></select></label>
+      <button class="search-submit" type="submit">Try this name</button>
+    </form>
+    <div id="century-examples" class="quick-pairs"><b>Try</b></div>
+    <p class="meta">Each pair compares the same spelling in the same series, 100 years apart. We count a match only when Ontario publishes both numbers. Searches use CoolCode’s saved files. Shared addresses include your spelling, series and year.</p>
+  </section>
+</div>
 <div id="home-view">
+<a href="?view=century" class="century-teaser">{{century_teaser}} →</a>
 <section class="search-pad" aria-label="Find a name or compare two">
 <form id="lookup">
 <label>First name<input id="name" name="name" type="search" list="suggestions" placeholder="Try Jeffrey" required autocomplete="off" maxlength="100"></label>
@@ -126,6 +177,7 @@
 <div class="years"><span id="first-year"></span><span id="last-year"></span></div>
 <div class="slider-label"><label for="year-slider">Explore a year</label><a id="year-link" hidden></a></div><input id="year-slider" type="range" step="1">
 <p id="scale"></p>
+<p><a id="century-return" hidden></a></p>
 <small><a id="publisher"></a><span id="checked" data-coolcode-data-date></span></small>
 </section>
 <div class="exports">
@@ -147,7 +199,7 @@
 <div id="count-table" class="scroll"><table><thead><tr><th>Year</th><th>Published count</th><th>Rank</th><th aria-label="Count relative to the largest observed count"></th></tr></thead><tbody id="annual"></tbody></table></div></section>
 </section>
 <details class="about-search"><summary>Data coverage and search privacy</summary>
-<p class="meta">Count series checked {{checked}} · {{count}} published name and year observations. Browse historical rankings in <a href="?name=Liam&amp;area=manitoba&amp;sex=M">Manitoba</a> or <a href="?name=Jackson&amp;area=newfoundland-and-labrador&amp;sex=M">Newfoundland and Labrador</a>.</p>
+<p class="meta">Series checked together {{checked}} UTC · Ontario checked {{ontario_checked}} UTC · {{count}} published name and year observations. Browse historical rankings in <a href="?name=Liam&amp;area=manitoba&amp;sex=M">Manitoba</a> or <a href="?name=Jackson&amp;area=newfoundland-and-labrador&amp;sex=M">Newfoundland and Labrador</a>.</p>
 <p class="meta">Your browser searches files from CoolCode. The page address includes your search. Opening or sharing a link includes the names, region, sex and any selected year in that address.</p>
 </details>
 <h2>Saved name histories</h2>{{saved}}
