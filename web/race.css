@@ -1,0 +1,91 @@
+.return-race{display:inline-block;padding:.45rem 0 .15rem}
+main:has(#name-race:not([hidden])) .return-race{display:none}
+/* The question and its three controls stay together on the smallest screens. */
+#name-race{margin:.7rem auto 1rem;padding:clamp(.8rem,2.5vw,1.9rem);color:var(--ink);
+  background:#fffaf0;border:2px solid #133952;border-radius:20px;box-shadow:0 5px #b8d7d7}
+.match-top,.match-actions,#name-links,.match-flags,.match-flags span{display:flex;align-items:center}
+.match-top,#name-links,.match-flags{justify-content:space-between}
+.match-top{gap:.4rem;flex-wrap:wrap;padding-bottom:.55rem;border-bottom:1px solid #d6d9d0}
+#name-edition{font:700 clamp(.68rem,1.4vw,.9rem)/1.4 var(--mono);text-transform:uppercase;letter-spacing:.04em}
+#name-race a{color:#045e60;font-weight:700;font-size:clamp(.8rem,1.65vw,1rem)}
+.match-body{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3.5%;padding:1rem 0}
+#name-question{font-size:clamp(1.62rem,3.65vw,3rem);margin:0;line-height:1.08;letter-spacing:-.024em}
+#name-result{font-size:clamp(.94rem,1.7vw,1.15rem);margin:.8rem 0}
+#name-result strong,#name-result span{display:block}
+#name-result strong{color:#006254}
+#name-picks,.match-actions{display:grid;grid-template-columns:1fr 1.05fr 1.26fr;gap:.5rem}
+#name-picks button,#name-next,#name-reset,#name-try button{font-weight:700;border:1.7px solid var(--ink);
+  color:var(--ink);font-size:clamp(.86rem,1.7vw,1.1rem);padding:.55rem .3rem;box-shadow:0 3px var(--ink)}
+#name-picks button:first-child{background:#ffb29b}
+#name-picks button:nth-child(2),#name-next{background:#ffcf57}
+#name-picks button:last-child{background:#98e3eb}
+#name-picks button:hover,#name-next:hover,#name-reset:hover,#name-try button:hover{transform:translateY(-2px)}
+.match-actions{grid-template-columns:1.35fr 1fr}
+.match-graphic{border-radius:14px;overflow:hidden;background:#e7eff3;border:1px solid #193b58}
+.match-flags{background:#fff}
+.match-flags span{width:50%;padding:.55rem .65rem;gap:.5rem;font:700 clamp(.94rem,1.75vw,1.22rem)/1.2 "DM Sans",sans-serif}
+.match-flags span:first-child{background:#ffdbd4;color:#832737}
+.match-flags span:last-child{justify-content:flex-end;background:#cbe2fb;color:#124981}
+.match-flags svg{height:1.3rem;border-radius:2px;box-shadow:0 0 0 1px #162e4b47}
+#name-scene{width:100%;display:block}
+#name-medal{font-family:var(--display);fill:var(--ink)}
+#name-lines{display:grid;grid-template-columns:minmax(0,1fr) 23% minmax(0,1fr);gap:0;padding:.22rem .4rem;background:#edf2f4}
+#name-ca,#name-is{display:grid;grid-template-rows:repeat(3,1fr)}
+#name-lines button{min-width:0;display:flex;align-items:center;justify-content:space-between;gap:.24rem;margin:.18rem 0;min-height:clamp(44px,5vw,60px);
+  font-size:clamp(.84rem,1.5vw,1.08rem);padding:.35rem .45rem;color:var(--ink);background:white;border:1px solid #adbbc4}
+#name-lines button span{font:700 .91em var(--mono)}
+#name-ca button[aria-pressed=true]{background:#ba293d;border-color:#821537;color:white}
+#name-is button[aria-pressed=true]{background:#125aa5;border-color:#11477d;color:white}
+#name-lines button:hover{outline:2px solid var(--ink)}
+#name-is button{flex-direction:row-reverse}
+#name-tracks{width:100%;height:0;min-height:100%;display:block}
+#name-tracks path{fill:none;stroke:#879eaa;stroke-width:3;vector-effect:non-scaling-stroke}
+#name-tracks path.hot{stroke:#065e62;stroke-width:6}
+@media(prefers-reduced-motion:no-preference){
+  #name-tracks path.hot{animation:trace-name .55s ease-out}
+  #name-lines button[aria-pressed=true]{animation:lift-name .42s ease-out}
+}
+@keyframes trace-name{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes lift-name{from{transform:translateY(7px)}to{transform:translateY(0)}}
+#name-caption{font-size:.82rem;margin:.1rem .45rem .45rem;color:#244353;text-align:center}
+#name-links{padding:.2rem 0 .6rem;gap:.3rem .75rem;flex-wrap:wrap}
+#name-links a{display:inline-flex;min-height:40px;align-items:center}
+#name-copy{padding:.45rem .75rem;background:#fff}
+#name-try{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(6.6rem,1fr) auto;
+  border-top:1px solid #ccd7d8;padding-top:.7rem;gap:.65rem;align-items:end}
+#name-try button{background:#123b57;box-shadow:none;color:white;font-size:1rem;padding-inline:1rem}
+#name-notes{margin-top:.65rem;font-size:.9rem;color:#405763}
+#name-notes summary{color:var(--ink);font-weight:700}
+@media(min-width:681px) and (max-width:880px){
+  #name-lines button,#name-is button{flex-direction:column;justify-content:center;gap:.07rem;padding:.15rem}
+  #name-lines{grid-template-columns:1fr 28% 1fr}
+}
+@media(max-width:680px){
+  #name-race{max-width:32rem;margin:.6rem auto .9rem}
+  .match-body{display:flex;flex-direction:column;align-items:stretch;padding:.72rem 0 .5rem;gap:.55rem}
+  .match-prompt{display:contents}
+  #name-question{order:1;font-size:clamp(1.43rem,6.35vw,2.05rem)}
+  .match-graphic{order:2}
+  #name-result{order:3;font-size:.92rem;margin:0;text-align:center}
+  #name-picks,.match-actions{order:4;gap:.36rem}
+  .match-flags span{padding:.38rem .52rem}
+  .match-flags svg{height:1rem}
+  #name-lines{padding:.18rem .32rem}
+  #name-lines button,#name-is button{min-height:44px;font-size:.87rem;flex-direction:column;gap:.04rem;justify-content:center;padding:.12rem}
+  #name-links{gap:0 .25rem;justify-content:space-around;padding-bottom:.45rem;margin-top:.25rem}
+  #name-copy{font-size:.84rem;padding:.34rem .45rem}
+  #name-caption{font-size:.76rem}
+  #name-try{gap:.4rem;grid-template-columns:minmax(0,1fr) 6rem auto}
+  #name-try button{font-size:.88rem;padding:.45rem}
+  #name-try label{font-size:.8rem;gap:.2rem}
+  #name-try input,#name-try select{padding:.5rem .4rem}
+}
+@media(max-width:370px){
+  #name-try{grid-template-columns:minmax(0,1fr) 5.6rem auto}
+  #name-try input::placeholder{font-size:.79rem}
+  #name-try button{padding:.45rem .32rem;font-size:.8rem}
+  #name-race{padding:.65rem}
+  #name-copy{padding:.35rem}
+  #name-picks button{font-size:.82rem;padding:.45rem .18rem}
+  .match-top{gap:.2rem}
+}

@@ -1,4 +1,5 @@
 import {matchedYears,rankPoints,seriesCSV,petListing, annualPoints, exactName, findNames, peak, rankHistory, bestRank, spellings} from './model.mjs';
+import {mountRace} from './race.mjs';
 const $ = id => document.getElementById(id);
 const base = new URL('./', import.meta.url);
 const number = new Intl.NumberFormat('en-CA');
@@ -50,8 +51,9 @@ function spell(name) {
   });
 }
 const view = new URLSearchParams(location.search).get('view');
+const race = !location.search && (!location.hash || location.hash.startsWith('#race='));
 const comparing = view === 'iceland';
-document.querySelector('.hero-text').append(document.querySelector('.views'));
+document.querySelector('.hero-text').append(document.querySelector('.views'),document.querySelector('.return-race'));
 document.querySelector('.intro').textContent='Find a name’s peak year or compare two first names across Canada and seven provinces.';
 if (comparing) $('ice-art').append(document.querySelector('.name-art'));
 spell();
@@ -103,7 +105,7 @@ $('copy').onclick=async()=>{
   }
 };
 
-function plot(lines,ranked,source,checked,sex){
+function plot(lines,ranked,source,checked,sex,searchURL=location.href){
   const [{points}]=lines;
   const paired=lines.length===2;
   const slider=$('year-slider');
@@ -120,7 +122,7 @@ function plot(lines,ranked,source,checked,sex){
   $('wave').classList.toggle('paired',paired);
   $('copy-status').textContent='';
   $('manual').hidden=true;
-  shareURL=location.href;
+  shareURL=searchURL;
   if(csvURL) URL.revokeObjectURL(csvURL);
   csvURL=URL.createObjectURL(new Blob([seriesCSV(lines,source,sex,ranked)],{type:'text/csv;charset=utf-8'}));
   $('csv').href=csvURL;
@@ -245,7 +247,7 @@ function plot(lines,ranked,source,checked,sex){
     $('to-peak').disabled=year===firstPeak;
     showPetListing(year);
     const link=$('year-link');
-    const url=new URL(location.href);
+    const url=new URL(searchURL);
     url.hash='';
     if(available(year))url.searchParams.set('year',String(year));
     else url.searchParams.delete('year');
@@ -394,7 +396,11 @@ async function start() {
     u.search = new URLSearchParams({name:$('name').value.trim(),area,sex});
     if(otherName)u.searchParams.set('compare',otherName);
     if(/^\d{4}$/.test(initialYear)) u.searchParams.set('year',initialYear);
-    history.replaceState(null,'',u);
+    // Keep a quiz link intact while the default Canadian history loads below it.
+    if (request > 1 || (!race && !location.hash)) {
+      $('name-race').hidden = true;
+      history.replaceState(null,'',u);
+    }
     if (params.has('name') || $('name').value.trim()!==config.default.name || sex!==config.default.sex) {
       $('iceland-tab').href='?'+new URLSearchParams({view:'iceland',name:$('name').value.trim(),sex});
     } else $('iceland-tab').href='?view=iceland';
@@ -459,7 +465,7 @@ async function start() {
         $('peak').textContent=match[0]+' · '+$('peak').textContent;
         $('second-best').textContent=other[0]+(bestOther?' · Highest published count · '+number.format(bestOther.count)+' in '+bestOther.years.join(', '):' · No comparable published count.');
       }
-      plot(series,false,source,index.checked_by_source?.[area] || index.checked_at,sex);
+      plot(series,false,source,index.checked_by_source?.[area] || index.checked_at,sex,u.href);
       const byYear = new Map(rows.map(row=>[row[0],row]));
       const annual = [];
       for (let y=years[1]; y>=years[0]; y--) {
@@ -518,5 +524,6 @@ if (comparing) {
     .then(([module,config,index,century]) => module.explore(config,index,century,{data,node,$}))
     .catch(()=>{$('century-status').textContent='The calendars could not load. Reload or open Canadian histories.';});
 } else {
+  if (race) mountRace($,node);
   start().catch(()=>{$('status').textContent='The lookup could not load. The saved name histories below are available.';});
 }

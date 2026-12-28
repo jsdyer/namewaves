@@ -7,6 +7,7 @@ import re
 import shutil
 from rankings import ranking_pages
 from iceland import canadian_index
+from race import race_data
 from century import century_index
 from capture import write_json
 from xml.etree import ElementTree as ET
@@ -52,18 +53,24 @@ def publish(make_pages):
     edition = load(web / 'data/iceland.json')
     if edition['year'] != config['iceland']['year']:
         raise ValueError('Check Iceland birth year')
-    write_json(dist / 'data/birth-cohort.json', canadian_index(web / 'data', edition['year']))
+    cohort = canadian_index(web / 'data', edition['year'])
+    write_json(dist / 'data/birth-cohort.json', cohort)
+    # Render a small independent race packet so the first choice never waits
+    # on the full national name index or a source request.
+    races = race_data(config['iceland']['races'], cohort, edition)
+    race_packet = json.dumps(dict(year=edition['year'], rounds=races), ensure_ascii=False,
+                             separators=(',', ':')).replace('<', r'\u003c')
     century = century_index(web / 'data', index['coverage'])
     write_json(dist / 'data/century.json', century)
     # Keep imports and lookup data on the same release when a visitor returns.
     digest = hashlib.sha256()
-    for filename in ('app.mjs','century.mjs','data/century.json','model.mjs','iceland.mjs','data/birth-cohort.json','data/iceland.json','style.css','config.json','rankings.json','data/index.json'):
+    for filename in ('app.mjs','race.mjs','race.css','century.mjs','data/century.json','model.mjs','iceland.mjs','data/birth-cohort.json','data/iceland.json','style.css','config.json','rankings.json','data/index.json'):
         digest.update((dist/filename).read_bytes())
     version = digest.hexdigest()[:16]
     for script in ['app.mjs', 'iceland.mjs', 'century.mjs']:
         app = dist / script
         text = app.read_text()
-        for module in ('model.mjs', 'iceland.mjs', 'century.mjs'):
+        for module in ('model.mjs', 'iceland.mjs', 'century.mjs', 'race.mjs'):
             text = text.replace(f"'./{module}'", f"'./{module}?v={version}'")
         app.write_text(text)
     paths = set()
@@ -93,6 +100,8 @@ def publish(make_pages):
         depth = '../' * len(Path(path).parts) or './'
         title = heading if not application else config['searchTitle']
         page = (web / 'layout.html').read_text().replace('style.css"', f'style.css?v={version}"')
+        if application:
+            page = page.replace('</head>', f'<link rel="stylesheet" href="./race.css?v={version}"></head>')
         values = {'asset':depth,'title':esc(title),'tool':esc(tool['title']),'heading':esc(heading),
                   'description':esc(description),'intro':esc(description),'id':esc(tool['id']),
                   'content':body,'related':related,'sources':sources(config),'source':esc(tool['source']),
@@ -116,6 +125,12 @@ def publish(make_pages):
                 '</h2><p>' + esc(summary) + '</p></article>' for path, title, summary in listed) + '</div>'
     render('results/', config['directoryTitle'], 'Selected results drawn from the published source records.', directory)
     form = (web / 'index.html').read_text()
+    canada = next(s for s in config['sources'] if s['id'] == 'canada')
+    form = (form.replace('{{races}}', race_packet)
+            .replace('{{ca_source}}', esc(canada['url']))
+            .replace('{{ice_m}}', esc(config['iceland']['url']))
+            .replace('{{ice_f}}', esc(config['iceland']['also']))
+            .replace('{{ice_checked}}', esc(edition['checked'])))
     body = form.replace('{{saved}}', directory).replace('{{checked}}', esc(index['checked_at'][:10])).replace('{{count}}', f'{index["count"]:,}')
     checked = index.get('checked_by_source', {}).get('ontario', index['checked_at'])
     default = config['century']['default']

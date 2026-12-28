@@ -216,6 +216,16 @@
   ],
   "iceland": {
     "year": 2021,
+    "races": [
+      ["iceland","M","both",9,"Aron","Oliver","Alexander"],
+      ["third","F","is",3,"Emma","Julia","Sara"],
+      ["top-five","M","ca",5,"Benjamin","Jon","Leon"],
+      ["same-year","F","ca",2021,"Elin","Una","Iris"],
+      ["first","M","is",1,"Bjorn","Aron","Tomas"],
+      ["top-eight","F","ca",8,"Natalia","Hanna","Mia"],
+      ["fifth","M","is",5,"Emil","Daniel","Tristan"],
+      ["runner-up","F","ca",2,"Anna","Amelia","Emma"]
+    ],
     "default": {
       "M": "Oliver",
       "F": "Emma"

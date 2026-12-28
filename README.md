@@ -1,14 +1,21 @@
 # Name Waves
 
-Search Canada and seven provinces, then [compare Canada with Iceland in 2021](https://coolcode.ca/namewaves/?view=iceland). [Open Name Waves](https://coolcode.ca/namewaves/) · [Saved name histories](https://coolcode.ca/namewaves/results/)
+[Play the baby name quiz](https://coolcode.ca/namewaves/#race=iceland&view=play), search Canada and seven provinces or [compare Canada with Iceland in 2021](https://coolcode.ca/namewaves/?view=iceland). [Open Name Waves](https://coolcode.ca/namewaves/) · [Saved name histories](https://coolcode.ca/namewaves/results/)
 
 <!-- coolcode:guide -->
+Pick one of three baby names to reveal the 2021 rankings for Canada and Iceland. Follow the line between spellings or tap another name to compare its counts. Play eight puzzles, share the current round or type your own name to compare both lists.
 Choose 100 years apart. Ontario’s female series lists 46 registrations for Rosie in 1924 and 46 in 2024. Tap Earlier to see another match, then go forward to 1925 and 2025. Try a different spelling or choose Surprise me. A missing count leaves the comparison blank.
 Look up Jeffrey in Nova Scotia’s male series or enter another first name. Move the year slider or tap the chart to read a year and jump to its table row. Count bars scale to the highest published count. In a ranking archive the bar shows the best position for that spelling, with first place tallest. Grey marks preserve years without a plotted value. The annual table shows counts, tied ranks and gaps. A gap can mean a suppressed count or a name outside that year’s published list. Cross-region summaries compare each region’s own published peak. Canadian totals include the provinces. Québec counts children eligible for family benefits, including arrivals from outside the province.
 Choose Manitoba to browse its 2005–2019 top tens or Newfoundland and Labrador for its 2003–2020 top 100. Try Jackson and select a year to explore other names. A position belongs to the full spelling group. These historical lists provide ranks only. A missing entry means the name was outside the published list and cannot be treated as zero.
 Choose Canada & Iceland to compare babies born in 2021. Oliver in Canada and Óliver in Iceland both ranked ninth in the male lists. Search either spelling, pick a shared name at random or browse each country’s list. Move the slider to follow the Canadian name through other years. The Icelandic comparison stays in 2021. Canadian records omit accents. Icelandic ties and spelling groups stay together.
 Try Luna in the Canadian female series and select 2020. The link to Pet Name Waves opens the matching Toronto licence rankings. When the selected year has no pet listing, the link shows the latest listed year instead.
 <!-- /coolcode:guide -->
+
+## Baby name quiz
+
+[Guess the name](https://coolcode.ca/namewaves/#race=iceland&view=play) or [open the two lists side by side](https://coolcode.ca/namewaves/#race=iceland&view=answer). In 2021, Oliver ranked ninth among baby boys in Canada and Óliver ranked ninth in Iceland. The published counts were 1,326 and 25. Each line shows a spelling match. The three names are in rank order on each side. Read the actual position labels to compare gaps. A range represents an Icelandic tie. The game uses only unambiguous, single-spelling matches. The full browser still includes grouped spellings, tied positions and names published by just one country.
+
+Selecting a name in the chart switches the counts and the link to the original comparison. **Copy result** keeps that choice. **Copy puzzle** shares a fresh question. The eight rounds use the existing Canadian and Icelandic data described below. The game sends no guesses to a server and retains no score. **Compare** puts the submitted name and sex into the CoolCode lookup address.
 
 ## Ontario, 100 years apart
 
@@ -49,6 +56,8 @@ A peak uses the highest observed count. More than one year can tie. Provincial r
 For each sex, POST to the public PxWeb endpoint in `web/config.json` with all values of `Rank` and `Unit`, using `json-stat2`. Use the number, preserve the tied position range, and read the parenthetical position as the 2020 rank. On the Canadian side, filter table 17-10-0147-01 to Canada, the selected sex and 2021. Keep its published Frequency and Rank. For the [Oliver example](https://coolcode.ca/namewaves/?view=iceland&name=Oliver&sex=M), OLIVER has 1,326 Canadian registrations and Óliver has 25 in Iceland. Both ranked ninth. A slash-separated Icelandic entry has one group rank and count. A Canadian spelling can match that group, but its count is never added to another spelling. CoolCode matches after removing accent marks and ignoring case, retains the original labels, and leaves missing matches blank. The 2021 comparison file is built locally from the Canadian capture. Visitors’ searches stay in their browser, and shared URLs include the chosen name and sex.
 
 ## Expand or customize
+
+Add rounds to `iceland.races` in `web/config.json` as `[slug, sex, target, position, name1, name2, name3]`. Use a new stable slug, M or F and a target of `ca`, `is` or `both`. Choose a single numbered position. The build looks up the original rows, checks there is just one qualifying name and refuses ambiguous spellings or overlapping ranks within a list. Keep the original slugs for bookmarked puzzles. Rebuild with `python3 scripts/build.py`, check the results, then use the existing publication steps. No new collector or schedule is required.
 
 For the calendars, edit `century.default` or append to `century.examples` in `web/config.json`. For example, try `{"name":"Mary","sex":"F","year":1913}`. Specify the earlier year and verify the spelling and year in the appropriate [Ontario female](https://data.ontario.ca/dataset/ontario-top-baby-names-female) or [male](https://data.ontario.ca/dataset/ontario-top-baby-names-male) file. Run the checks, build and browser smoke test below before publishing. The offline build regenerates `data/century.json` from the Ontario histories for all names, with one entry for each exact match. The normal monthly refresh includes both Ontario sources and rejects a shorter year range, a missing year or a published count below five.
 
