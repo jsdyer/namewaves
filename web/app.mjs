@@ -1,4 +1,4 @@
-import {matchedYears,rankPoints,seriesCSV,petListing, annualPoints, exactName, findNames, peak, rankHistory, bestRank, spellings} from './model.mjs';
+import {matchedYears,rankPoints,seriesCSV,petListing, annualPoints, exactName, findNames, initial, peak, rankHistory, bestRank, spellings} from './model.mjs';
 import {mountRace} from './race.mjs';
 const $ = id => document.getElementById(id);
 const base = new URL('./', import.meta.url);
@@ -51,10 +51,7 @@ function spell(name) {
   });
 }
 const view = new URLSearchParams(location.search).get('view');
-const race = !location.search && (!location.hash || location.hash.startsWith('#race='));
 const comparing = view === 'iceland';
-document.querySelector('.hero-text').append(document.querySelector('.views'),document.querySelector('.return-race'));
-document.querySelector('.intro').textContent='Find a name’s peak year or compare two first names across Canada and seven provinces.';
 if (comparing) $('ice-art').append(document.querySelector('.name-art'));
 spell();
 
@@ -282,7 +279,7 @@ function showRankings(config, archives, area, sex, name, other) {
       'This spelling does not appear in these lists. Try another name from the annual list below.';
     $('interpret').textContent = source.note;
     $('coverage').textContent = range+' · Archive checked '+archive.checked_at+'. Each position belongs to the full entry. Missing years can still have births with this name.';
-    $('status').textContent = 'Historical top '+source.limit+' · '+history.filter(row=>row.matches.length).length+
+    $('period').textContent = 'Historical top '+source.limit+' · '+history.filter(row=>row.matches.length).length+
       ' of '+history.length+' years listed. The source gives positions only.';
     const lines=[{name,points:rankPoints(history)}];
     if(other){
@@ -291,7 +288,7 @@ function showRankings(config, archives, area, sex, name, other) {
       const bestOther=bestRank(second);
       $('second-best').textContent=other+(bestOther?' · Best position #'+bestOther.rank+' in '+bestOther.years.join(', '):' · Outside the published lists');
       $('peak').textContent=name+' · '+$('peak').textContent;
-      $('status').textContent=range+' · Historical top '+source.limit+' by position';
+      $('period').textContent=range+' · Historical top '+source.limit+' by position';
     }
     plot(lines,true,source,archive.checked_at,sex);
     const annual=[];
@@ -326,33 +323,45 @@ function showRankings(config, archives, area, sex, name, other) {
 }
 
 async function start() {
-  const [config,index,names,archiveFile] = await Promise.all([data('config.json'),data('data/index.json'),data('data/names.json'),data('rankings.json').catch(()=>null)]);
+  const params = new URLSearchParams(location.search);
+  if (params.get('name')) $('name').value=params.get('name');
+  $('compare').value=params.get('compare')||'';
+  $('compare-options').open=!!$('compare').value;
+  const [config,index,archiveFile] = await Promise.all([data('config.json'),data('data/index.json'),data('rankings.json').catch(()=>null)]);
   const archives=archiveFile || {};
   if (!archiveFile) {
     $('rank-notice').textContent='The historical rankings could not load. Reload or try the saved histories below.';
     config.rankings=[];
   }
-  const known=new Set(names.map(([name])=>name));
+  // Each index contains all spellings with one folded initial. Keep the
+  // archive-only names after the count series, just like the full index.
+  const archived = new Set();
   for (const archive of Object.values(archives)) {
     for (const pair of Object.values(archive.years)) {
       for (const group of [...pair.F,...pair.M]) {
-        for (const name of spellings(group)) {
-          if (!known.has(name)) { names.push([name,null]); known.add(name); }
-        }
+        for (const name of spellings(group)) archived.add(name);
       }
     }
   }
+  const indexes=new Map();
+  function namesFor(value) {
+    if(!value) return [];
+    const key=initial(value);
+    if (!indexes.has(key)) indexes.set(key,data('data/initials/'+key+'.json').then(entries=>{
+      const known=new Set(entries.map(entry=>entry[0]));
+      for (const name of archived) {
+        if (initial(name)===key && !known.has(name)) entries.push([name,null]);
+      }
+      return entries;
+    }).catch(err=>{indexes.delete(key); throw err;}));
+    return indexes.get(key);
+  }
   const regions=[...config.sources,...(config.rankings || [])];
-  const params = new URLSearchParams(location.search);
   const areas = new Map(regions.map(s => [s.id,s]));
   $('area').replaceChildren(...regions.map(s => new Option(s.label+(archives[s.id] ? " · rankings" : ""),s.id)));
   $('area').value = areas.has(params.get('area')) ? params.get('area') : config.default.area;
   $('sex').value = ['F','M'].includes(params.get('sex')) ? params.get('sex') : config.default.sex;
-  $('name').value = params.get('name') || config.default.name;
-  $('compare').value=params.get('compare')||'';
   const cache = new Map();
-  const byName=new Map(names.map(entry=>[entry[0],entry]));
-  const identify=value=>byName.get(value.trim().normalize('NFC').toUpperCase())||exactName(names,value);
   for(const item of config.examples||[]){
     if (!areas.has(item.area)) continue;
     const link=node('a',item.name+' & '+item.compare+' · '+areas.get(item.area).label);
@@ -367,6 +376,7 @@ async function start() {
   }
   $('unpair').onclick=()=>{
     $('compare').value='';
+    $('compare-options').open=false;
     $('lookup').requestSubmit();
   };
   async function fetchHistory(entry){
@@ -378,36 +388,57 @@ async function start() {
     return (await cache.get(bucket))[name];
   }
   let recency = 0;
-  function setOptions(id) {
-    $(id==='name'?'suggestions':'alternatives').replaceChildren(...findNames(names,$(id).value).map(([n]) => new Option(n)));
+  async function setOptions(id) {
+    const value=$(id).value;
+    let names;
+    try { names=await namesFor(value); } catch { return; }
+    if ($(id).value===value) $(id==='name'?'suggestions':'alternatives')
+      .replaceChildren(...findNames(names,value).map(([n])=>new Option(n)));
   }
   async function search() {
     const request = ++recency;
-    let match = identify($('name').value);
+    const term=$('name').value.trim();
     const otherName=$('compare').value.trim();
-    const other=otherName?identify(otherName):null;
+    if (otherName) $('compare-options').open=true;
+    $('try-default').hidden=true;
+    $('other-series').hidden=true;
+    $('result').hidden=true;
+    $('status').textContent='Loading name history…';
+    let names, alternatives;
+    try {
+      [names,alternatives]=await Promise.all([namesFor(term),namesFor(otherName)]);
+    } catch {
+      if (request !== recency) return;
+      $('try-default').hidden=false;
+      $('status').textContent='The spelling list could not load. Try again or open a saved history.';
+      return;
+    }
+    if (request !== recency) return;
+    let match=exactName(names,term);
+    const publishedName=match?.[0] || null;
+    const other=otherName?exactName(alternatives,otherName):null;
     const area = $('area').value, sex = $('sex').value;
-    if (!match && archives[area] && !otherName) match=[$('name').value.trim().toUpperCase(),null];
+    if (term && !match && archives[area] && !otherName) match=[term.toUpperCase(),null];
     selectedName=null;
     $('pet-match').hidden=true;
     initialYear=request===1 ? params.get('year') : '';
     const u = new URL(location.href);
     u.hash='';
-    u.search = new URLSearchParams({name:$('name').value.trim(),area,sex});
+    u.search = new URLSearchParams({name:term,area,sex});
     if(otherName)u.searchParams.set('compare',otherName);
     if(/^\d{4}$/.test(initialYear)) u.searchParams.set('year',initialYear);
     // Keep a quiz link intact while the default Canadian history loads below it.
-    if (request > 1 || (!race && !location.hash)) {
+    if (request > 1 || (location.search && !location.hash)) {
       $('name-race').hidden = true;
       history.replaceState(null,'',u);
     }
-    if (params.has('name') || $('name').value.trim()!==config.default.name || sex!==config.default.sex) {
-      $('iceland-tab').href='?'+new URLSearchParams({view:'iceland',name:$('name').value.trim(),sex});
+    if (params.has('name') || term!==config.default.name || sex!==config.default.sex) {
+      $('iceland-tab').href='?'+new URLSearchParams({view:'iceland',name:term,sex});
     } else $('iceland-tab').href='?view=iceland';
-    $('result').hidden = true;
     $('annual').replaceChildren();$('rank-annual').replaceChildren();$('both-annual').replaceChildren();
-    spell(match && known.has(match[0]) ? match[0] : null);
+    spell(publishedName);
     if (!match) {
+      $('try-default').hidden=false;
       $('status').textContent = 'No exact published name matches this spelling. Try a suggested name or check its accents.';
       return;
     }
@@ -419,10 +450,10 @@ async function start() {
       $('status').textContent='Both spellings match the same entry. Try a different second name or clear the comparison.';
       return;
     }
-    $('status').textContent = 'Loading name history…';
     try {
       const [histories,second]=await Promise.all([fetchHistory(match),fetchHistory(other)]);
       if (request !== recency) return;
+      $('status').textContent='';
       const provider = areas.get(area);
       const source = area==='ontario' && sex==='F' ? {...provider,url:provider.also} : provider;
       const rows = histories[area+'/'+sex] || [];
@@ -430,7 +461,7 @@ async function start() {
       const best = peak(rows);
       $('result-title').textContent = match[0] + (other?' & '+other[0]:'') + ' in ' + source.label+' · '+(sex==='F'?'Female':'Male');
       const ranked = Boolean(archives[area]);
-      selectedName=known.has(match[0]) ? match[0] : null;
+      selectedName=publishedName;
       showPetListing();
       $('count-table').hidden = ranked || !!other;
       $('rank-table').hidden = !ranked || !!other;
@@ -444,7 +475,7 @@ async function start() {
       for (const s of config.sources) {
         const tr = node('tr'), high = peak(histories[s.id+'/'+sex]);
         const td = node('td'), a = node('a',s.label);
-        const link = new URL(location.href);link.searchParams.set('area',s.id);
+        const link = new URL(u);link.searchParams.set('area',s.id);
         link.searchParams.delete('compare');link.searchParams.delete('year');link.hash='';a.href=link;
         td.append(a);tr.append(td,node('td',high ? high.years.join(', ') : '—'),node('td',high ? number.format(high.count) : '—'));comp.push(tr);
       }
@@ -453,8 +484,20 @@ async function start() {
         $('result').hidden=false;
         return;
       }
-      $('peak').textContent = best ? 'Highest published count · ' + number.format(best.count) + ' in ' + best.years.join(', ') + '.' :
-        'This source has no comparable count for this name and sex at birth.';
+      if (best) {
+        $('peak').replaceChildren('Peak count · ',node('strong',number.format(best.count)+' in '+best.years.join(', ')));
+      } else {
+        $('peak').textContent='No published count for this selection. A missing count does not mean zero.';
+        // Show an available series without inferring sex or changing the selected filters.
+        const alternate=sex==='F'?'M':'F';
+        const high=peak(histories[area+'/'+alternate]);
+        if(high && !other){
+          const link=$('other-series');
+          link.href='?'+new URLSearchParams({name:term,area,sex:alternate});
+          link.textContent=(alternate==='F'?'Female':'Male')+' peak · '+number.format(high.count)+' in '+high.years.join(', ')+' →';
+          link.hidden=false;
+        }
+      }
       $('interpret').textContent = source.note;
       $('coverage').textContent = years.join('–') + '. A dash means no published count. It does not mean zero. Rank 1 is the largest published count in the same sex and year. Ties share a rank.';
       const series=[{name:match[0],points:annualPoints(rows,years)}];
@@ -482,8 +525,8 @@ async function start() {
         annual.push(tr);
       }
       $('annual').replaceChildren(...annual);
-      $('status').textContent = years.join('–')+' · '+rows.length+(rows.length===1?' year':' years')+' with published records.';
-      if(other)$('status').textContent=years.join('–')+' · Published counts by year';
+      $('period').textContent = years.join('–')+' · '+rows.length+(rows.length===1?' year':' years')+' with published records.';
+      if(other)$('period').textContent=years.join('–')+' · Published counts by year';
       $('result').hidden = false;
     } catch {
       if (request === recency) $('status').textContent = 'The saved name file could not be loaded. Submit the search to retry.';
@@ -496,7 +539,7 @@ async function start() {
     const target=$('result').hidden ? $('status') : $('result-title');
     target.tabIndex=-1;
     target.focus({preventScroll:true});
-    target.scrollIntoView({block:'start'});
+    ($('result').hidden ? target : $('peak')).scrollIntoView({block:'nearest'});
   });
   for (const id of ['sex','area']) $(id).addEventListener('change',search);
   await search();
@@ -506,8 +549,7 @@ if (comparing) {
   $('iceland-view').hidden=false;
   $('iceland-tab').setAttribute('aria-current','page');
   $('home-tab').removeAttribute('aria-current');
-  $('eyebrow').textContent='Baby names in Canada and Iceland';
-  document.querySelector('.intro').textContent='Which names were popular in both countries for babies born in 2021?';
+  document.querySelector('.intro').textContent='Canada and Iceland in 2021';
   Promise.all([import('./iceland.mjs'),data('config.json'),data('data/index.json'),
                data('data/birth-cohort.json'),data('data/iceland.json')])
     .then(([module,config,index,cohort,iceland]) =>
@@ -518,12 +560,11 @@ if (comparing) {
   $('century-view').hidden=false;
   $('century-tab').setAttribute('aria-current','page');
   $('home-tab').removeAttribute('aria-current');
-  $('eyebrow').textContent='Ontario birth registrations';
-  document.querySelector('.intro').textContent='Turn two calendars together. How often does a name get exactly the same count a century later?';
+  document.querySelector('.intro').textContent='Ontario names 100 years apart';
   Promise.all([import('./century.mjs'),data('config.json'),data('data/index.json'),data('data/century.json')])
     .then(([module,config,index,century]) => module.explore(config,index,century,{data,node,$}))
     .catch(()=>{$('century-status').textContent='The calendars could not load. Reload or open Canadian histories.';});
 } else {
-  if (race) mountRace($,node);
+  if (!location.search) mountRace($,node);
   start().catch(()=>{$('status').textContent='The lookup could not load. The saved name histories below are available.';});
 }

@@ -7,6 +7,7 @@ from xml.etree import ElementTree
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 from build import build, pages, peak, ROOT
 from refresh import nova_scotia, provincial
+from publication import spelling_indexes
 
 class NameWavesTests(unittest.TestCase):
     def test_nova_scotia_rejects_partial_csv_and_lost_years(self):
@@ -39,6 +40,12 @@ class NameWavesTests(unittest.TestCase):
             self.assertIn(('JOE','province','M',[1961,7,1]),rows)
         self.assertEqual(peak([[2001,None,None,[9,12]],[2002,4,3]]),([2002],4))
 
+    def test_initial_buckets_preserve_accents_and_order(self):
+        rows = [['ÉVA','11'],['EVA','22'],['ÈVE','33'],["'ANELA",'44']]
+        groups = spelling_indexes(rows)
+        self.assertEqual(groups['e'], rows[:3])
+        self.assertEqual(groups['other'], rows[3:])
+
     def test_newly_configured_result_and_static_publication(self):
         cfg=json.loads((ROOT/'web/config.json').read_text())
         index=json.loads((ROOT/'web/data/index.json').read_text())
@@ -52,3 +59,17 @@ class NameWavesTests(unittest.TestCase):
         self.assertIn('103 registrations',body)
         self.assertIn('1967',body)
         self.assertIn(f'rel="canonical" href="{url}"',body)
+
+        self.assertIn('<h1>Jeffrey in Nova Scotia</h1>', body)
+        self.assertIn('<strong>103 registrations in 1967</strong>', body)
+        self.assertIn('<tr class="high"><td>1967</td>', body)
+        self.assertIn('href="../../#lookup"', body)
+        self.assertIn('href="../../?name=Jeffrey&amp;area=nova-scotia&amp;sex=M"', body)
+        self.assertIn('href="../"', body)
+        rank=(ROOT/'dist/results/liam-in-manitoba/index.html').read_text()
+        self.assertIn('Best listed position', rank)
+        self.assertIn('<tr class="high"><td>2019</td>', rank)
+        entries=json.loads((ROOT/'web/data/names.json').read_text())
+        generated=[row for path in (ROOT/'dist/data/initials').glob('*.json')
+                   for row in json.loads(path.read_text())]
+        self.assertEqual(sorted(entries),sorted(generated))

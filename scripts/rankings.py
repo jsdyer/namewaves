@@ -115,12 +115,15 @@ def ranking_pages(config, esc, link):
         table = ['<div class="scroll"><table><thead><tr><th>Year</th><th>Position</th><th>Published spelling or group</th></tr></thead><tbody>']
         for year, rows in reversed(list(listed.items())):
             for rank, group in rows or [('—','Outside the published list')]:
-                table.append(f'<tr><td>{year}</td><td>{rank}</td><td>{esc(group)}</td></tr>')
+                mark = ' class="high"' if rank == best else ''
+                table.append(f'<tr{mark}><td>{year}</td><td>{rank}</td><td>{esc(group)}</td></tr>')
         table.append('</tbody></table></div>')
         title = f'How did {name} rank in {label}?'
-        yield dict(preset, title=title), summary, ('<p>'+link(href,'Explore names and annual rankings')+'</p><p>'+
-            esc(source['note'])+'</p>'+''.join(table)+'<p>Archive checked '+esc(archive['checked_at'])+' · '+
-            link(source['url'],source['source'])+'</p>')
+        yield dict(preset, title=title, label=f'{name} in {label}', metric='Best listed position',
+                   answer=f'#{best} in {dates}', period=f'{min(years)}–{max(years)}',
+                   checked=archive['checked_at'], publisher=link(source['url'], source['source']),
+                   note=source['note'] + ' A missing name can still have been used.',
+                   action=link(href, 'Explore rankings'), table='Annual rankings'), summary, ''.join(table)
 
 
 if __name__ == '__main__':

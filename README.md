@@ -11,6 +11,14 @@ Choose Canada & Iceland to compare babies born in 2021. Oliver in Canada and Ól
 Try Luna in the Canadian female series and select 2020. The link to Pet Name Waves opens the matching Toronto licence rankings. When the selected year has no pet listing, the link shows the latest listed year instead.
 <!-- /coolcode:guide -->
 
+## Look up one name
+
+[Name Waves](https://coolcode.ca/namewaves/) opens with Jeffrey’s peak in Nova Scotia. Replace the first name and press Enter or choose **Find**. Region and sex at birth stay visible and changing either reruns the lookup. When a count is missing in this series, a link may offer the published peak for the other series without changing your choice.
+
+Open **Compare two names** to add a second spelling or try a pair. Shared comparisons reopen those controls. The illustrated quiz, the Canada and Iceland comparison and the Ontario calendars have their own links just below the banner.
+
+Each [saved history](https://coolcode.ca/namewaves/results/) shows the peak or best listed position, series and coverage above the table. Highlighted rows include ties. Open **What the numbers cover** for the publication limits. The table, source and links also work without JavaScript.
+
 ## Baby name quiz
 
 [Guess the name](https://coolcode.ca/namewaves/#race=iceland&view=play) or [open the two lists side by side](https://coolcode.ca/namewaves/#race=iceland&view=answer). In 2021, Oliver ranked ninth among baby boys in Canada and Óliver ranked ninth in Iceland. The published counts were 1,326 and 25. Each line shows a spelling match. The three names are in rank order on each side. Read the actual position labels to compare gaps. A range represents an Icelandic tie. The game uses only unambiguous, single-spelling matches. The full browser still includes grouped spellings, tied positions and names published by just one country.
@@ -27,11 +35,11 @@ Use **Check both counts and ranks** to open the Ontario file for your selection.
 
 ## Compare two names
 
-Enter two names, choose one region and sex at birth, and select **Find name history**. Try [Liam and Noah across Canada in 2007](https://coolcode.ca/namewaves/?name=Liam&compare=Noah&area=canada&sex=M&year=2007) or [Emma and Olivia in Manitoba](https://coolcode.ca/namewaves/?name=Emma&compare=Olivia&area=manitoba&sex=F). The two charts share a scale. For historical rankings, the tallest bar represents first place. Each spelling uses its best listed position for the year, including any shared spelling group.
+Open **Compare two names**, enter both spellings, choose a region and sex at birth, and select **Compare**. Try [Liam and Noah across Canada in 2007](https://coolcode.ca/namewaves/?name=Liam&compare=Noah&area=canada&sex=M&year=2007) or [Emma and Olivia in Manitoba](https://coolcode.ca/namewaves/?name=Emma&compare=Olivia&area=manitoba&sex=F). The two charts share a scale. For historical rankings, the tallest bar represents first place. Each spelling uses its best listed position for the year, including any shared spelling group.
 
 The comparison counts a lead or tie only for years with a published value for each name. Choose the widest or closest gap again to cycle through equally close years. The annual table and CSV retain every year in the series, including gaps. CSV rows record the spelling, region, sex, year, available values, notes and source link. The cross-region summaries and Pet Name Waves link follow the first name.
 
-The lookup runs in the browser. CoolCode serves the spelling index and the data files for the selected names. Searches appear in the address bar. Opening or sharing a result URL sends its name, optional comparison, region, sex and any selected year to CoolCode. The CSV is generated in your browser.
+The lookup runs in the browser. CoolCode serves a spelling list for the initial you type and a data file containing each selected name. The build splits the existing spelling index by initial in `dist/data/initials/`, keeping accent variants together. The original full index remains at `data/names.json`. Searches appear in the address bar. Opening or sharing a result URL sends its name, optional comparison, region, sex and any selected year to CoolCode. The CSV is generated in your browser.
 
 An optional year in a name link selects a published point, with the peak as the fallback. The Toronto comparison reads Pet Name Waves’ public names.json once per page. Only the published spelling, the displayed pet year and rank mode travel in the link. Birth counts and licence counts have different populations. If the index is unavailable, the birth history still works.
 

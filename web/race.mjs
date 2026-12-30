@@ -143,13 +143,18 @@ export function mountRace($, node) {
       field.select();
     }
   };
-  addEventListener('hashchange',()=>{
-    if (location.search || !location.hash.startsWith('#race=')) return;
+  function showRound() {
+    panel.hidden = !!location.search || !location.hash.startsWith('#race=');
+    if (panel.hidden) return;
     Object.assign(state,selectRace(rounds,location.hash));
     render();
+  }
+  addEventListener('hashchange',()=>{
+    showRound();
+    if (panel.hidden) return;
+    question.focus({preventScroll:true});
     panel.scrollIntoView({block:'start'});
   });
   $('main').prepend(panel);
-  render();
-  panel.hidden = false;
+  showRound();
 }

@@ -1,7 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {exactName,findNames,peak} from '../web/model.mjs';
+import {exactName,findNames,initial,peak} from '../web/model.mjs';
 
+test('selects the same spelling index for accent variants and never uses raw path characters',()=>{
+  assert.equal(initial('  Éva '),'e');
+  assert.equal(initial('E\u0301va'),'e');
+  assert.equal(initial('eva'),'e');
+  assert.equal(initial('/name'),'other');
+  assert.equal(initial(''),'other');
+});
 test('preserves distinct source spellings while offering accent-insensitive suggestions',()=>{
   const entries=[['JOSÉ','1'],['JOSE','2'],['JOY','3']];
   assert.equal(exactName(entries,'josé')[0],'JOSÉ');

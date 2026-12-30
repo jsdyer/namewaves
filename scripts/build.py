@@ -32,14 +32,16 @@ def pages(config, index):
                    f'with {maximum:,} {unit} in the {dict(M="male",F="female")[sex]} series. '
                    f'This source series covers {period[0]}–{period[1]}.')
         link_query = '../../?' + urlencode({'name':preset['name'],'area':area,'sex':sex})
-        table = ['<h2>Annual published counts</h2><div class="scroll"><table><thead><tr><th>Year</th><th>Published count</th><th>Rank</th></tr></thead><tbody>']
+        table = ['<div class="scroll"><table><thead><tr><th>Year</th><th>Published count</th><th>Rank</th></tr></thead><tbody>']
         for row in reversed(rows):
             count = f'{row[1]:,}' if row[1] is not None else 'Fewer than 5' if row[3] == '<5' else 'Conflicting counts: ' + ', '.join(map(str,row[3]))
-            table.append(f'<tr><td>{row[0]}</td><td>{esc(count)}</td><td>{row[2] or "—"}</td></tr>')
+            mark = ' class="high"' if row[0] in years else ''
+            table.append(f'<tr{mark}><td>{row[0]}</td><td>{esc(count)}</td><td>{row[2] or "—"}</td></tr>')
         table.append('</tbody></table></div>')
-        yield preset, summary, ('<p>' + link(link_query,'Compare this name across regions') + '</p><p>' +
-                esc(source['note']) + '</p><p class="meta">Source checked ' + esc(checked[:10]) +
-                ' · ' + link(source_url,source['source']) + '</p>' + ''.join(table))
+        yield dict(preset, label=f'{preset["name"]} in {source["label"]}', metric='Highest published count',
+                   answer=f'{maximum:,} {unit} in {year_text}' + (' · Family benefits' if area == 'quebec' else ''), period=f'{period[0]}–{period[1]}',
+                   checked=checked[:10], publisher=link(source_url, source['source']), note=source['note'],
+                   action=link(link_query, 'Compare regions'), table='Annual published counts'), summary, ''.join(table)
 
 def build():
     publish(pages)

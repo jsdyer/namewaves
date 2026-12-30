@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 import re
 import shutil
+import string
+import unicodedata
 from rankings import ranking_pages
 from iceland import canadian_index
 from race import race_data
@@ -29,6 +31,17 @@ def load(path):
     return json.loads(path.read_text())
 
 
+def spelling_indexes(entries):
+    """Keep the existing suggestion order and all accent aliases together (see model.mjs)."""
+    groups = {key: [] for key in [*string.ascii_lowercase, 'other']}
+    for name, bucket in entries:
+        first = next((c for c in unicodedata.normalize('NFD', name.strip())
+                      if not unicodedata.category(c).startswith('M')), '')
+        key = first.upper()[:1].lower()
+        groups[key if key in groups else 'other'].append([name, bucket])
+    return groups
+
+
 def sources(config):
     entries = []
     for provider in config['sources'] + config.get('rankings', []) + [config['iceland']]:
@@ -50,6 +63,8 @@ def publish(make_pages):
     if dist.exists():
         shutil.rmtree(dist)
     shutil.copytree(web, dist)
+    for key, entries in spelling_indexes(load(web / 'data/names.json')).items():
+        write_json(dist / 'data/initials' / (key + '.json'), entries)
     edition = load(web / 'data/iceland.json')
     if edition['year'] != config['iceland']['year']:
         raise ValueError('Check Iceland birth year')
@@ -64,7 +79,7 @@ def publish(make_pages):
     write_json(dist / 'data/century.json', century)
     # Keep imports and lookup data on the same release when a visitor returns.
     digest = hashlib.sha256()
-    for filename in ('app.mjs','race.mjs','race.css','century.mjs','data/century.json','model.mjs','iceland.mjs','data/birth-cohort.json','data/iceland.json','style.css','config.json','rankings.json','data/index.json'):
+    for filename in ('app.mjs','race.mjs','race.css','century.mjs','data/century.json','model.mjs','iceland.mjs','data/birth-cohort.json','data/iceland.json','style.css','config.json','rankings.json','data/index.json','data/names.json'):
         digest.update((dist/filename).read_bytes())
     version = digest.hexdigest()[:16]
     for script in ['app.mjs', 'iceland.mjs', 'century.mjs']:
@@ -91,7 +106,7 @@ def publish(make_pages):
         if not dataset['distribution']:
             del dataset['distribution']
 
-    def render(path, heading, description, body, application=False):
+    def render(path, heading, description, body, application=False, record=None):
         if path in paths:
             raise ValueError('Duplicate canonical path')
         paths.add(path)
@@ -102,8 +117,14 @@ def publish(make_pages):
         page = (web / 'layout.html').read_text().replace('style.css"', f'style.css?v={version}"')
         if application:
             page = page.replace('</head>', f'<link rel="stylesheet" href="./race.css?v={version}"></head>')
-        values = {'asset':depth,'title':esc(title),'tool':esc(tool['title']),'heading':esc(heading),
-                  'description':esc(description),'intro':esc(description),'id':esc(tool['id']),
+        kind = 'lookup' if application else 'record' if record else 'directory'
+        label = heading if application else 'Saved name histories'
+        intro = 'When did a baby name peak?' if application else link('../#lookup', 'Look up another name →')
+        if record:
+            label, intro = record['label'], record['intro']
+        values = {'asset':depth,'title':esc(title),'tool':esc(tool['title']),'heading':esc(label),
+                  'kind':kind,'eyebrow':esc(record['metric']) if record else '',
+                  'description':esc(description),'intro':intro,'id':esc(tool['id']),
                   'content':body,'related':related,'sources':sources(config),'source':esc(tool['source']),
                   'script':f'<script type="module" src="{depth}app.mjs?v={version}"></script>' if application else ''}
         for key, value in values.items():
@@ -119,14 +140,22 @@ def publish(make_pages):
         if not SLUG.fullmatch(slug):
             raise ValueError('Invalid result slug')
         path = 'results/' + slug + '/'
-        render(path, preset['title'], summary, content)
-        listed.append((path, preset['title'], summary))
-    directory = '<div class="saved">' + ''.join('<article><h2>' + link(base + path, title) +
-                '</h2><p>' + esc(summary) + '</p></article>' for path, title, summary in listed) + '</div>'
+        group = {'M': 'Male', 'F': 'Female'}[preset['sex']]
+        intro = f'<strong>{esc(preset["answer"])}</strong><span>{group} · {esc(preset["period"])}</span>'
+        body = (f'<nav class="record-links" aria-label="Name histories">{preset["action"]}'
+                '<a href="../../#lookup">Look up a name</a><a href="../">Saved names</a></nav>'
+                f'<p class="meta">{preset["publisher"]} · Checked {esc(preset["checked"])}</p>'
+                f'<details><summary>What the numbers cover</summary><p>{esc(preset["note"])}</p></details>'
+                f'<h2>{esc(preset["table"])}</h2>' + content)
+        render(path, preset['title'], summary, body, record=dict(preset, intro=intro))
+        listed.append(f'<article><h2>{link(base + path, preset["label"])}</h2>'
+                      f'<p>{esc(preset["metric"])}</p>{intro}</article>')
+    directory = '<div class="saved">' + ''.join(listed) + '</div>'
     render('results/', config['directoryTitle'], 'Selected results drawn from the published source records.', directory)
     form = (web / 'index.html').read_text()
     canada = next(s for s in config['sources'] if s['id'] == 'canada')
     form = (form.replace('{{races}}', race_packet)
+            .replace('{{default_name}}', esc(config['default']['name']))
             .replace('{{ca_source}}', esc(canada['url']))
             .replace('{{ice_m}}', esc(config['iceland']['url']))
             .replace('{{ice_f}}', esc(config['iceland']['also']))

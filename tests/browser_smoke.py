@@ -29,6 +29,35 @@ try:
         page.on('pageerror',lambda err: errors.append(str(err)))
         base = f'http://127.0.0.1:{server.server_port}/{slug}/'
         page.set_viewport_size({'width':320,'height':568})
+        # A fresh visit should show the answer without opening any other view.
+        paths=[]
+        page.on('request',lambda req: paths.append(req.url.split('?')[0]))
+        page.goto(base)
+        expect(page.locator('#peak')).to_contain_text('103 in 1967')
+        expect(page.locator('#name-race')).to_be_hidden()
+        expect(page.locator('#compare')).to_be_hidden()
+        assert page.url==base
+        assert page.locator('#peak').evaluate('el=>el.getBoundingClientRect().bottom <= innerHeight')
+        assert base+'data/initials/j.json' in paths
+        assert base+'data/names.json' not in paths
+        page.locator('.return-race').press('Enter')
+        expect(page.locator('#name-race')).to_be_visible()
+        page.go_back()
+        expect(page.locator('#name-race')).to_be_hidden()
+        page.locator('#name').fill('Jennifer')
+        page.locator('#name').press('Enter')
+        expect(page.locator('#other-series')).to_contain_text('287 in 1976')
+        expect(page.locator('#sex')).to_have_value('M')
+        page.locator('#other-series').press('Enter')
+        expect(page.locator('#peak')).to_contain_text('287 in 1976')
+        expect(page.locator('#sex')).to_have_value('F')
+        page.locator('#compare-options summary').press('Enter')
+        expect(page.locator('#compare')).to_be_visible()
+        page.goto(base+'results/jeffrey-in-nova-scotia/')
+        expect(page.locator('.intro')).to_contain_text('103 registrations in 1967')
+        expect(page.locator('tr.high')).to_contain_text('1967')
+        page.locator('.record-links a').first.press('Enter')
+        expect(page.locator('#peak')).to_contain_text('103 in 1967')
         page.goto(base + '#race=iceland&view=play')
         picks = page.locator('#name-picks button')
         expect(picks).to_have_text(['Aron', 'Oliver', 'Alexander'])
@@ -179,6 +208,7 @@ try:
         page.set_viewport_size({'width':390,'height':850})
         page.goto(f'http://127.0.0.1:{server.server_port}/{slug}/?name=Liam&compare=Noah&sex=M&area=canada')
         expect(page.locator('#result-title')).to_contain_text('LIAM & NOAH')
+        expect(page.locator('#compare')).to_be_visible()
         page.click('#widest')
         expect(page.locator('#reading')).to_contain_text('apart')
         assert page.locator('#plot span').count()==page.locator('#second-plot span').count()

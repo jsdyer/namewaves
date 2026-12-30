@@ -2,6 +2,12 @@ export function fold(value) {
   return String(value).normalize('NFD').replace(/\p{M}/gu, '').trim().toUpperCase();
 }
 
+// Match spelling_indexes in publication.py, including composed initials and punctuation.
+export function initial(value) {
+  const key=fold(value)[0];
+  return key && /[A-Z]/.test(key) ? key.toLowerCase() : 'other';
+}
+
 export function findNames(entries, text) {
   const query = fold(text);
   if (!query) return [];
